@@ -1,9 +1,12 @@
 use laravel::http::middleware::{PreventRequestForgery, Throttle};
 use laravel::prelude::*;
 
-use crate::http::handlers::{about, contact, home, internship, posts, projects};
+use crate::http::handlers::{about, contact, home, internship, posts, projects, robots, sitemap};
 
 pub fn routes(route: &mut Router) {
+    route.get("/robots.txt", robots::show);
+    route.get("/sitemap.xml", sitemap::show);
+
     route.get("/", home::show);
     route.get("/tentang", about::show);
     route.get("/magang", internship::show);

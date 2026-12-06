@@ -5,3 +5,5 @@ pub mod home;
 pub mod internship;
 pub mod posts;
 pub mod projects;
+pub mod robots;
+pub mod sitemap;
