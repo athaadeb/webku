@@ -4,7 +4,6 @@ use laravel::inertia::{self, Page, props};
 use crate::models::{ContactMessage, Post, Project};
 use crate::support::Profile;
 
-#[laravel::auth::page(home)]
 pub async fn index() -> laravel::Result<Page> {
     head::merge(Head::new().title("Dashboard Admin"));
 

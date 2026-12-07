@@ -1,9 +1,12 @@
 pub mod about;
 pub mod admin;
+pub mod auth;
 pub mod contact;
 pub mod home;
 pub mod internship;
+pub mod member_dashboard;
 pub mod posts;
 pub mod projects;
 pub mod robots;
 pub mod sitemap;
+pub mod verification;

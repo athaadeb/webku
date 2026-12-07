@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { PostCard } from '@/components/PostCard';
 import { PortfolioLayout } from '@/layouts/PortfolioLayout';
@@ -13,10 +13,31 @@ export default function BlogIndex({ posts }: BlogIndexProps) {
 
     const topics = useMemo(() => ['Semua', ...Array.from(new Set(posts.map((post) => post.topic)))], [posts]);
 
+    useEffect(() => {
+        const params = new URLSearchParams(window.location.search);
+        const fromQuery = params.get('topik');
+        if (fromQuery && topics.includes(fromQuery)) {
+            setSelectedTopic(fromQuery);
+        } else {
+            setSelectedTopic('Semua');
+        }
+    }, [topics]);
+
     const filteredPosts = useMemo(
         () => (selectedTopic === 'Semua' ? posts : posts.filter((post) => post.topic === selectedTopic)),
         [posts, selectedTopic],
     );
+
+    function selectTopic(topic: string) {
+        setSelectedTopic(topic);
+        const url = new URL(window.location.href);
+        if (topic === 'Semua') {
+            url.searchParams.delete('topik');
+        } else {
+            url.searchParams.set('topik', topic);
+        }
+        window.history.replaceState({}, '', url.toString());
+    }
 
     return (
         <PortfolioLayout>
@@ -38,20 +59,25 @@ export default function BlogIndex({ posts }: BlogIndexProps) {
                     <div role="group" aria-label="Filter topik tulisan" className="flex flex-wrap gap-2">
                         {topics.map((topic) => {
                             const active = selectedTopic === topic;
+                            const count =
+                                topic === 'Semua' ? posts.length : posts.filter((post) => post.topic === topic).length;
 
                             return (
                                 <button
                                     key={topic}
                                     type="button"
                                     aria-pressed={active}
-                                    onClick={() => setSelectedTopic(topic)}
-                                    className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+                                    onClick={() => selectTopic(topic)}
+                                    className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
                                         active
                                             ? 'bg-teal-700 text-white dark:bg-teal-400 dark:text-zinc-950'
                                             : 'border border-stone-200 bg-white text-stone-700 hover:border-teal-700/40 hover:text-teal-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-teal-400/40 dark:hover:text-teal-400'
                                     }`}
                                 >
-                                    {topic}
+                                    <span>{topic}</span>
+                                    <span className={`rounded-full px-1.5 py-0.5 text-[10px] ${active ? 'bg-white/20 text-white dark:bg-zinc-950/20 dark:text-zinc-950' : 'bg-stone-100 text-stone-500 dark:bg-zinc-800 dark:text-zinc-400'}`}>
+                                        {count}
+                                    </span>
                                 </button>
                             );
                         })}

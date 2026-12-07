@@ -1,20 +1,18 @@
-use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::head::{Head, Robots};
 use laravel::prelude::*;
 
 use crate::http::handlers::admin::{auth, dashboard, homepage, messages, posts, projects, social};
+use crate::http::middleware::require_admin;
 
 pub fn routes(route: &mut Router) {
     route
         .prefix("/admin")
         .with_head(Head::new().robots([Robots::NoIndex, Robots::Follow]))
         .group(|route| {
-            route.middleware(RedirectIfAuthenticated).group(|route| {
-                route.get("/login", auth::show_login);
-                route.post("/login", auth::login);
-            });
+            route.get("/login", auth::show_login);
+            route.post("/login", auth::login);
 
-            route.middleware(Authenticate).group(|route| {
+            route.middleware(require_admin).group(|route| {
                 route.post("/logout", auth::logout);
                 route.get("/", dashboard::index);
 

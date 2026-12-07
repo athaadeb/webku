@@ -5,7 +5,7 @@ use laravel::testing::prelude::*;
 const ADMIN_PASSWORD: &str = "rahasia-admin-123";
 
 async fn admin() -> User {
-    create!(User::factory() {
+    create!(User::factory().admin() {
         name: "Admin Portofolio",
         email: "admin@example.com",
         password: ADMIN_PASSWORD,
@@ -135,6 +135,26 @@ async fn admin_can_log_out(app: Application) -> laravel::Result<()> {
 async fn public_registration_is_not_available(app: Application) {
     app.get("/register").await.assert_not_found();
     app.post("/register").await.assert_not_found();
+}
+
+#[laravel::test]
+async fn non_admin_users_cannot_access_admin_panel_or_login_as_admin(app: Application) -> laravel::Result<()> {
+    let visitor = create!(User::factory() {
+        email: "visitor@example.com",
+        password: ADMIN_PASSWORD,
+    })
+    .await?;
+
+    app.get("/admin").acting_as(&visitor).await.assert_forbidden();
+
+    app.post("/admin/login")
+        .from("/admin/login")
+        .form([("email", visitor.email.as_str()), ("password", ADMIN_PASSWORD)])
+        .await
+        .assert_redirect_back_with_errors(&["email"])
+        .assert_guest();
+
+    Ok(())
 }
 
 #[laravel::test]

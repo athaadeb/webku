@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { ProjectCard } from '@/components/ProjectCard';
 import { PortfolioLayout } from '@/layouts/PortfolioLayout';
@@ -16,6 +16,16 @@ export default function ProjectsIndex({ projects }: ProjectsIndexProps) {
         [projects],
     );
 
+    useEffect(() => {
+        const params = new URLSearchParams(window.location.search);
+        const fromQuery = params.get('kategori');
+        if (fromQuery && categories.includes(fromQuery)) {
+            setSelectedCategory(fromQuery);
+        } else {
+            setSelectedCategory('Semua');
+        }
+    }, [categories]);
+
     const filteredProjects = useMemo(
         () =>
             selectedCategory === 'Semua'
@@ -23,6 +33,17 @@ export default function ProjectsIndex({ projects }: ProjectsIndexProps) {
                 : projects.filter((project) => project.category === selectedCategory),
         [projects, selectedCategory],
     );
+
+    function selectCategory(category: string) {
+        setSelectedCategory(category);
+        const url = new URL(window.location.href);
+        if (category === 'Semua') {
+            url.searchParams.delete('kategori');
+        } else {
+            url.searchParams.set('kategori', category);
+        }
+        window.history.replaceState({}, '', url.toString());
+    }
 
     return (
         <PortfolioLayout>
@@ -44,20 +65,27 @@ export default function ProjectsIndex({ projects }: ProjectsIndexProps) {
                     <div role="group" aria-label="Filter kategori proyek" className="flex flex-wrap gap-2">
                         {categories.map((category) => {
                             const active = selectedCategory === category;
+                            const count =
+                                category === 'Semua'
+                                    ? projects.length
+                                    : projects.filter((project) => project.category === category).length;
 
                             return (
                                 <button
                                     key={category}
                                     type="button"
                                     aria-pressed={active}
-                                    onClick={() => setSelectedCategory(category)}
-                                    className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+                                    onClick={() => selectCategory(category)}
+                                    className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
                                         active
                                             ? 'bg-teal-700 text-white dark:bg-teal-400 dark:text-zinc-950'
                                             : 'border border-stone-200 bg-white text-stone-700 hover:border-teal-700/40 hover:text-teal-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-teal-400/40 dark:hover:text-teal-400'
                                     }`}
                                 >
-                                    {category}
+                                    <span>{category}</span>
+                                    <span className={`rounded-full px-1.5 py-0.5 text-[10px] ${active ? 'bg-white/20 text-white dark:bg-zinc-950/20 dark:text-zinc-950' : 'bg-stone-100 text-stone-500 dark:bg-zinc-800 dark:text-zinc-400'}`}>
+                                        {count}
+                                    </span>
                                 </button>
                             );
                         })}

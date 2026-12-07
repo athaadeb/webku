@@ -1,10 +1,10 @@
 use laravel::auth::Auth;
 use laravel::hash::Password;
 use laravel::head::{self, Head, Robots};
-use laravel::inertia::{self, Inertia, Page};
+use laravel::inertia::{self, Inertia};
 use laravel::prelude::*;
 use laravel::rate_limit::{self, Limit};
-use laravel::validation::ValidRequest;
+use laravel::validation::{InvalidInput, ValidRequest};
 
 use crate::http::handlers::admin::dashboard;
 use crate::models::User;
@@ -24,15 +24,18 @@ pub struct Login {
     pub remember: bool,
 }
 
-#[laravel::auth::page(login)]
-pub async fn show_login() -> Page {
+pub async fn show_login(auth: Auth<User>) -> laravel::Result<Response> {
+    if auth.user().await?.is_some_and(|user| user.is_admin) {
+        return Ok(Redirect::to("/admin").into_response());
+    }
+
     head::merge(
         Head::new()
             .title("Masuk Panel Admin")
             .robots([Robots::NoIndex, Robots::Follow]),
     );
 
-    inertia::render("Admin/Login", ())
+    Ok(inertia::render("Admin/Login", ()).into_response())
 }
 
 pub async fn login(auth: Auth<User>, login: ValidRequest<Login>) -> laravel::Result<Redirect> {
@@ -41,14 +44,26 @@ pub async fn login(auth: Auth<User>, login: ValidRequest<Login>) -> laravel::Res
 
     rate_limit::check(&key, limit).await??;
 
-    if let Err(error) = auth
+    let user = match auth
         .attempt(&login.email, &login.password)
         .remember(login.remember)
         .await
     {
+        Ok(user) => user,
+        Err(error) => {
+            rate_limit::hit(&key, limit).await?;
+
+            return Err(error);
+        }
+    };
+
+    if !user.is_admin {
+        auth.logout().await?;
         rate_limit::hit(&key, limit).await?;
 
-        return Err(error);
+        return Err(InvalidInput::new()
+            .with("email", "Akun ini tidak memiliki akses ke panel admin.")
+            .into());
     }
 
     rate_limit::clear(&key).await?;

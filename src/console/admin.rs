@@ -23,6 +23,7 @@ pub async fn admin_password(console: &mut Console) -> laravel::Result<()> {
         create!(User::factory() {
             name: &admin.name,
             email: &admin.email,
+            is_admin: true,
             password: &admin.password,
             ..
         }),
