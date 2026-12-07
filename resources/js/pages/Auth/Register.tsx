@@ -51,8 +51,7 @@ export default function Register() {
                                 Mulai dari sini
                             </p>
                             <h2 className="text-3xl font-semibold tracking-tight text-balance">
-                                Buat akun, ikut{' '}
-                                <span className="font-serif font-normal italic">bertumbuh.</span>
+                                Buat akun, ikut <span className="font-serif font-normal italic">bertumbuh.</span>
                             </h2>
                             <p className="max-w-sm text-sm leading-relaxed text-teal-50/80">
                                 Daftar untuk mendapatkan akses akun dan mengikuti perkembangan proyek serta tulisan
@@ -81,9 +80,7 @@ export default function Register() {
                             </ul>
                         </div>
 
-                        <p className="relative text-xs text-teal-100/60">
-                            Gratis dan hanya butuh beberapa detik.
-                        </p>
+                        <p className="relative text-xs text-teal-100/60">Gratis dan hanya butuh beberapa detik.</p>
                     </div>
 
                     <div className="p-6 sm:p-9">
@@ -113,7 +110,10 @@ export default function Register() {
 
                         <form onSubmit={handleSubmit} noValidate className="space-y-4">
                             <div className="space-y-1.5">
-                                <label htmlFor="name" className="block text-sm font-medium text-stone-800 dark:text-zinc-200">
+                                <label
+                                    htmlFor="name"
+                                    className="block text-sm font-medium text-stone-800 dark:text-zinc-200"
+                                >
                                     Nama lengkap
                                 </label>
                                 <input
@@ -137,7 +137,10 @@ export default function Register() {
                             </div>
 
                             <div className="space-y-1.5">
-                                <label htmlFor="email" className="block text-sm font-medium text-stone-800 dark:text-zinc-200">
+                                <label
+                                    htmlFor="email"
+                                    className="block text-sm font-medium text-stone-800 dark:text-zinc-200"
+                                >
                                     Alamat email
                                 </label>
                                 <input
@@ -154,7 +157,10 @@ export default function Register() {
                                     className="w-full rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 outline-none transition focus:border-teal-600 focus:bg-white focus:ring-2 focus:ring-teal-600/15 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-teal-400 dark:focus:bg-zinc-900 dark:focus:ring-teal-400/15"
                                 />
                                 {errors.email && (
-                                    <p id="email-error" className="text-xs font-medium text-rose-600 dark:text-rose-400">
+                                    <p
+                                        id="email-error"
+                                        className="text-xs font-medium text-rose-600 dark:text-rose-400"
+                                    >
                                         {errors.email}
                                     </p>
                                 )}
@@ -163,7 +169,10 @@ export default function Register() {
                             <div className="grid gap-4 sm:grid-cols-2">
                                 <div className="space-y-1.5">
                                     <div className="flex items-center justify-between gap-3">
-                                        <label htmlFor="password" className="block text-sm font-medium text-stone-800 dark:text-zinc-200">
+                                        <label
+                                            htmlFor="password"
+                                            className="block text-sm font-medium text-stone-800 dark:text-zinc-200"
+                                        >
                                             Password
                                         </label>
                                         <button
@@ -188,7 +197,10 @@ export default function Register() {
                                         className="w-full rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 outline-none transition focus:border-teal-600 focus:bg-white focus:ring-2 focus:ring-teal-600/15 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-teal-400 dark:focus:bg-zinc-900 dark:focus:ring-teal-400/15"
                                     />
                                     {errors.password ? (
-                                        <p id="password-error" className="text-xs font-medium text-rose-600 dark:text-rose-400">
+                                        <p
+                                            id="password-error"
+                                            className="text-xs font-medium text-rose-600 dark:text-rose-400"
+                                        >
                                             {errors.password}
                                         </p>
                                     ) : (
@@ -199,7 +211,10 @@ export default function Register() {
                                 </div>
 
                                 <div className="space-y-1.5">
-                                    <label htmlFor="password_confirmation" className="block text-sm font-medium text-stone-800 dark:text-zinc-200">
+                                    <label
+                                        htmlFor="password_confirmation"
+                                        className="block text-sm font-medium text-stone-800 dark:text-zinc-200"
+                                    >
                                         Konfirmasi password
                                     </label>
                                     <input
@@ -211,12 +226,17 @@ export default function Register() {
                                         value={data.password_confirmation}
                                         onChange={(event) => setData('password_confirmation', event.target.value)}
                                         aria-invalid={Boolean(errors.password_confirmation)}
-                                        aria-describedby={errors.password_confirmation ? 'password-confirmation-error' : undefined}
+                                        aria-describedby={
+                                            errors.password_confirmation ? 'password-confirmation-error' : undefined
+                                        }
                                         placeholder="Ulangi password"
                                         className="w-full rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 outline-none transition focus:border-teal-600 focus:bg-white focus:ring-2 focus:ring-teal-600/15 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-teal-400 dark:focus:bg-zinc-900 dark:focus:ring-teal-400/15"
                                     />
                                     {errors.password_confirmation && (
-                                        <p id="password-confirmation-error" className="text-xs font-medium text-rose-600 dark:text-rose-400">
+                                        <p
+                                            id="password-confirmation-error"
+                                            className="text-xs font-medium text-rose-600 dark:text-rose-400"
+                                        >
                                             {errors.password_confirmation}
                                         </p>
                                     )}

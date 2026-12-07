@@ -72,13 +72,23 @@ function normalizeCategories(raw: unknown): NavCategory[] {
     const items = asArray<unknown>(raw);
     if (items.length === 0) return FALLBACK_NAV.project_categories;
     if (typeof items[0] === 'string') {
-        return (items as string[]).map((name) => ({ name, count: 0, href: `/proyek?kategori=${encodeURIComponent(name)}` }));
+        return (items as string[]).map((name) => ({
+            name,
+            count: 0,
+            href: `/proyek?kategori=${encodeURIComponent(name)}`,
+        }));
     }
-    return items.map((item) => {
-        const o = (item ?? {}) as Record<string, unknown>;
-        const name = asString(o.name);
-        return { name, count: asNumber(o.count), href: asString(o.href, `/proyek?kategori=${encodeURIComponent(name)}`) };
-    }).filter((c) => c.name);
+    return items
+        .map((item) => {
+            const o = (item ?? {}) as Record<string, unknown>;
+            const name = asString(o.name);
+            return {
+                name,
+                count: asNumber(o.count),
+                href: asString(o.href, `/proyek?kategori=${encodeURIComponent(name)}`),
+            };
+        })
+        .filter((c) => c.name);
 }
 
 function normalizeTopics(raw: unknown): NavTopic[] {
@@ -87,34 +97,44 @@ function normalizeTopics(raw: unknown): NavTopic[] {
     if (typeof items[0] === 'string') {
         return (items as string[]).map((name) => ({ name, count: 0, href: `/blog?topik=${encodeURIComponent(name)}` }));
     }
-    return items.map((item) => {
-        const o = (item ?? {}) as Record<string, unknown>;
-        const name = asString(o.name);
-        return { name, count: asNumber(o.count), href: asString(o.href, `/blog?topik=${encodeURIComponent(name)}`) };
-    }).filter((t) => t.name);
+    return items
+        .map((item) => {
+            const o = (item ?? {}) as Record<string, unknown>;
+            const name = asString(o.name);
+            return {
+                name,
+                count: asNumber(o.count),
+                href: asString(o.href, `/blog?topik=${encodeURIComponent(name)}`),
+            };
+        })
+        .filter((t) => t.name);
 }
 
 function normalizeProjectCards(raw: unknown): NavProjectCard[] {
-    return asArray<Record<string, unknown>>(raw).map((p) => ({
-        id: asNumber(p.id),
-        title: asString(p.title),
-        slug: asString(p.slug),
-        category: asString(p.category),
-        summary: asString(p.summary),
-        meta: asString(p.meta),
-    })).filter((p) => p.slug && p.title);
+    return asArray<Record<string, unknown>>(raw)
+        .map((p) => ({
+            id: asNumber(p.id),
+            title: asString(p.title),
+            slug: asString(p.slug),
+            category: asString(p.category),
+            summary: asString(p.summary),
+            meta: asString(p.meta),
+        }))
+        .filter((p) => p.slug && p.title);
 }
 
 function normalizePostCards(raw: unknown): NavPostCard[] {
-    return asArray<Record<string, unknown>>(raw).map((p) => ({
-        id: asNumber(p.id),
-        title: asString(p.title),
-        slug: asString(p.slug),
-        topic: asString(p.topic),
-        excerpt: asString(p.excerpt),
-        date: asString(p.date),
-        reading_minutes: asNumber(p.reading_minutes),
-    })).filter((p) => p.slug && p.title);
+    return asArray<Record<string, unknown>>(raw)
+        .map((p) => ({
+            id: asNumber(p.id),
+            title: asString(p.title),
+            slug: asString(p.slug),
+            topic: asString(p.topic),
+            excerpt: asString(p.excerpt),
+            date: asString(p.date),
+            reading_minutes: asNumber(p.reading_minutes),
+        }))
+        .filter((p) => p.slug && p.title);
 }
 
 function normalizeNav(raw: NavData | undefined): NavData {
@@ -132,7 +152,8 @@ function normalizeNav(raw: NavData | undefined): NavData {
         featured_projects: normalizeProjectCards(source.featured_projects),
         latest_projects: normalizeProjectCards(source.latest_projects),
         latest_posts: latestPosts,
-        recommended_posts: recommended.length > 0 ? recommended : popular.length > 0 ? popular : latestPosts.slice(0, 3),
+        recommended_posts:
+            recommended.length > 0 ? recommended : popular.length > 0 ? popular : latestPosts.slice(0, 3),
         search_items: asArray(raw.search_items),
         social_links: asArray(raw.social_links),
         education: asArray(raw.education),
@@ -397,7 +418,9 @@ export function PortfolioLayout({ children }: { children: ReactNode }) {
 
                     <div
                         className={`absolute inset-x-0 top-full z-40 pt-2 transition duration-150 ease-out motion-reduce:transition-none ${
-                            activeMega ? 'pointer-events-auto translate-y-0 opacity-100' : 'pointer-events-none -translate-y-1 opacity-0'
+                            activeMega
+                                ? 'pointer-events-auto translate-y-0 opacity-100'
+                                : 'pointer-events-none -translate-y-1 opacity-0'
                         }`}
                         aria-hidden={!activeMega}
                         onMouseEnter={clearHoverTimers}

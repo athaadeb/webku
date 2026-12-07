@@ -75,7 +75,9 @@ export default function BlogIndex({ posts }: BlogIndexProps) {
                                     }`}
                                 >
                                     <span>{topic}</span>
-                                    <span className={`rounded-full px-1.5 py-0.5 text-[10px] ${active ? 'bg-white/20 text-white dark:bg-zinc-950/20 dark:text-zinc-950' : 'bg-stone-100 text-stone-500 dark:bg-zinc-800 dark:text-zinc-400'}`}>
+                                    <span
+                                        className={`rounded-full px-1.5 py-0.5 text-[10px] ${active ? 'bg-white/20 text-white dark:bg-zinc-950/20 dark:text-zinc-950' : 'bg-stone-100 text-stone-500 dark:bg-zinc-800 dark:text-zinc-400'}`}
+                                    >
                                         {count}
                                     </span>
                                 </button>

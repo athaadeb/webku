@@ -22,7 +22,10 @@ interface MegaMenuProps {
     onMouseLeave: () => void;
 }
 
-const menuMeta: Record<MegaMenuKey, { eyebrow: string; title: string; description: string; href: string; cta: string }> = {
+const menuMeta: Record<
+    MegaMenuKey,
+    { eyebrow: string; title: string; description: string; href: string; cta: string }
+> = {
     tentang: {
         eyebrow: 'Kenali lebih dekat',
         title: 'Tentang Athaa',
@@ -234,7 +237,8 @@ export function MegaMenu({ activeMenu, nav, onClose, onMouseEnter, onMouseLeave 
                                         {nav.internship.period}
                                     </span>
                                     <span className="inline-flex items-center gap-1 text-xs font-medium text-stone-500 group-hover:text-teal-700 dark:text-zinc-400 dark:group-hover:text-teal-300">
-                                        Lihat <ArrowRightIcon className="size-3.5 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
+                                        Lihat{' '}
+                                        <ArrowRightIcon className="size-3.5 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
                                     </span>
                                 </div>
                             </div>
@@ -326,7 +330,11 @@ export function MegaMenu({ activeMenu, nav, onClose, onMouseEnter, onMouseLeave 
                         ) : (
                             <div className="rounded-2xl border border-dashed border-stone-300 bg-stone-50/70 p-5 text-sm text-stone-500 dark:border-zinc-700 dark:bg-zinc-900/40 dark:text-zinc-400">
                                 Belum ada proyek unggulan.{' '}
-                                <Link href="/proyek" onClick={onClose} className="font-medium text-teal-700 underline underline-offset-2 dark:text-teal-400">
+                                <Link
+                                    href="/proyek"
+                                    onClick={onClose}
+                                    className="font-medium text-teal-700 underline underline-offset-2 dark:text-teal-400"
+                                >
                                     Lihat semua proyek
                                 </Link>
                             </div>
@@ -383,9 +391,13 @@ export function MegaMenu({ activeMenu, nav, onClose, onMouseEnter, onMouseLeave 
                         <NavSectionHeading icon={<SparklesIcon />} label="Untuk Mulai Baca" />
                         <div className="space-y-1">
                             {nav.recommended_posts.length > 0 ? (
-                                nav.recommended_posts.map((post) => <PostRow key={post.id} post={post} onNavigate={onClose} />)
+                                nav.recommended_posts.map((post) => (
+                                    <PostRow key={post.id} post={post} onNavigate={onClose} />
+                                ))
                             ) : nav.latest_posts.length > 0 ? (
-                                nav.latest_posts.slice(0, 2).map((post) => <PostRow key={post.id} post={post} onNavigate={onClose} />)
+                                nav.latest_posts
+                                    .slice(0, 2)
+                                    .map((post) => <PostRow key={post.id} post={post} onNavigate={onClose} />)
                             ) : (
                                 <p className="rounded-2xl border border-dashed border-stone-300 bg-stone-50/70 p-5 text-sm text-stone-500 dark:border-zinc-700 dark:bg-zinc-900/40 dark:text-zinc-400">
                                     Belum ada artikel yang diterbitkan.
@@ -398,7 +410,9 @@ export function MegaMenu({ activeMenu, nav, onClose, onMouseEnter, onMouseLeave 
                         <NavSectionHeading icon={<ClockIcon />} label="Terbaru" />
                         <div className="space-y-1">
                             {nav.latest_posts.length > 0 ? (
-                                nav.latest_posts.map((post) => <PostRow key={post.id} post={post} onNavigate={onClose} />)
+                                nav.latest_posts.map((post) => (
+                                    <PostRow key={post.id} post={post} onNavigate={onClose} />
+                                ))
                             ) : (
                                 <p className="rounded-2xl border border-dashed border-stone-300 bg-stone-50/70 p-5 text-sm text-stone-500 dark:border-zinc-700 dark:bg-zinc-900/40 dark:text-zinc-400">
                                     Belum ada artikel terbaru.

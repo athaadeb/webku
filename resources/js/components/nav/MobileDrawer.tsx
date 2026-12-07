@@ -220,10 +220,16 @@ export function MobileDrawer({ open, nav, user, currentPath, onClose }: MobileDr
                                                     </span>
                                                     <span className="truncate">{category.name}</span>
                                                 </span>
-                                                <span className="rounded-full bg-stone-100 px-2 py-0.5 text-[10px] font-semibold text-stone-500 dark:bg-zinc-800 dark:text-zinc-400">{category.count}</span>
+                                                <span className="rounded-full bg-stone-100 px-2 py-0.5 text-[10px] font-semibold text-stone-500 dark:bg-zinc-800 dark:text-zinc-400">
+                                                    {category.count}
+                                                </span>
                                             </Link>
                                         ))}
-                                        <Link href="/proyek" onClick={onClose} className="mt-1 flex min-h-10 items-center justify-center rounded-xl bg-stone-900 px-3 text-xs font-semibold text-white dark:bg-zinc-100 dark:text-zinc-950">
+                                        <Link
+                                            href="/proyek"
+                                            onClick={onClose}
+                                            className="mt-1 flex min-h-10 items-center justify-center rounded-xl bg-stone-900 px-3 text-xs font-semibold text-white dark:bg-zinc-100 dark:text-zinc-950"
+                                        >
                                             Lihat semua proyek
                                         </Link>
                                     </div>
@@ -273,10 +279,16 @@ export function MobileDrawer({ open, nav, user, currentPath, onClose }: MobileDr
                                                     </span>
                                                     <span className="truncate">{topic.name}</span>
                                                 </span>
-                                                <span className="rounded-full bg-stone-100 px-2 py-0.5 text-[10px] font-semibold text-stone-500 dark:bg-zinc-800 dark:text-zinc-400">{topic.count}</span>
+                                                <span className="rounded-full bg-stone-100 px-2 py-0.5 text-[10px] font-semibold text-stone-500 dark:bg-zinc-800 dark:text-zinc-400">
+                                                    {topic.count}
+                                                </span>
                                             </Link>
                                         ))}
-                                        <Link href="/blog" onClick={onClose} className="mt-1 flex min-h-10 items-center justify-center rounded-xl bg-stone-900 px-3 text-xs font-semibold text-white dark:bg-zinc-100 dark:text-zinc-950">
+                                        <Link
+                                            href="/blog"
+                                            onClick={onClose}
+                                            className="mt-1 flex min-h-10 items-center justify-center rounded-xl bg-stone-900 px-3 text-xs font-semibold text-white dark:bg-zinc-100 dark:text-zinc-950"
+                                        >
                                             Lihat semua artikel
                                         </Link>
                                     </div>
