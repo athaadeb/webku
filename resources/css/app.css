@@ -23,4 +23,18 @@
     select {
         @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 dark:focus-visible:outline-teal-400;
     }
+
+    html[data-theme='acid'] body {
+        background-color: #080a00;
+        color: #d4ff4f;
+    }
+
+    html[data-theme='acid'] :is(h1, h2, h3, h4) {
+        color: #e6ff85 !important;
+    }
+
+    html[data-theme='acid'] ::selection {
+        background-color: #d4ff4f;
+        color: #050700;
+    }
 }

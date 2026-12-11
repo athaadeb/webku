@@ -1,7 +1,7 @@
 use laravel::head::{Head, Robots};
 use laravel::prelude::*;
 
-use crate::http::handlers::admin::{auth, dashboard, homepage, messages, posts, projects, social};
+use crate::http::handlers::admin::{appearance, auth, dashboard, email, homepage, messages, posts, projects, social};
 use crate::http::middleware::require_admin;
 
 pub fn routes(route: &mut Router) {
@@ -18,6 +18,9 @@ pub fn routes(route: &mut Router) {
 
                 route.get("/beranda", homepage::edit);
                 route.put("/beranda", homepage::update);
+
+                route.get("/tampilan", appearance::edit);
+                route.put("/tampilan", appearance::update);
 
                 route.get("/proyek", projects::index);
                 route.get("/proyek/create", projects::create);
@@ -42,6 +45,26 @@ pub fn routes(route: &mut Router) {
 
                 route.get("/pesan", messages::index);
                 route.delete("/pesan/{contact_message}", messages::destroy);
+
+                route.get("/email", email::index);
+                route.get("/email/tulis", email::compose);
+                route.get("/email/kotak-masuk", email::index);
+                route.get("/email/terkirim", email::sent);
+                route.get("/email/junk", email::junk);
+                route.get("/email/draf", email::drafts);
+                route.get("/email/sampah", email::trash);
+                route.get("/email/pengaturan", email::settings);
+                route.put("/email/pengaturan", email::save);
+                route.post("/email/kirim", email::send);
+                route.get("/email/{uid}", email::show);
+                route.get("/email/{uid}/lampiran/{part}", email::download_attachment);
+                route.delete("/email/{uid}", email::destroy);
+                route.get("/email/{folder}/{uid}", email::show_folder);
+                route.get(
+                    "/email/{folder}/{uid}/lampiran/{part}",
+                    email::download_folder_attachment,
+                );
+                route.delete("/email/{folder}/{uid}", email::destroy_folder);
             });
         });
 }

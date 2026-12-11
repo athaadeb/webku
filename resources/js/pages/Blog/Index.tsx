@@ -11,7 +11,7 @@ interface BlogIndexProps {
 export default function BlogIndex({ posts }: BlogIndexProps) {
     const [selectedTopic, setSelectedTopic] = useState<string>('Semua');
 
-    const topics = useMemo(() => ['Semua', ...Array.from(new Set(posts.map((post) => post.topic)))], [posts]);
+    const topics = useMemo(() => ['Semua', ...Array.from(new Set(posts.flatMap((post) => post.topics)))], [posts]);
 
     useEffect(() => {
         const params = new URLSearchParams(window.location.search);
@@ -24,7 +24,7 @@ export default function BlogIndex({ posts }: BlogIndexProps) {
     }, [topics]);
 
     const filteredPosts = useMemo(
-        () => (selectedTopic === 'Semua' ? posts : posts.filter((post) => post.topic === selectedTopic)),
+        () => (selectedTopic === 'Semua' ? posts : posts.filter((post) => post.topics.includes(selectedTopic))),
         [posts, selectedTopic],
     );
 
@@ -60,7 +60,9 @@ export default function BlogIndex({ posts }: BlogIndexProps) {
                         {topics.map((topic) => {
                             const active = selectedTopic === topic;
                             const count =
-                                topic === 'Semua' ? posts.length : posts.filter((post) => post.topic === topic).length;
+                                topic === 'Semua'
+                                    ? posts.length
+                                    : posts.filter((post) => post.topics.includes(topic)).length;
 
                             return (
                                 <button

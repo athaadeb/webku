@@ -16,6 +16,8 @@ pub struct SiteProfile {
     pub bio: db::Json<Vec<String>>,
     pub interests: db::Json<Vec<String>>,
     pub skills: db::Json<Vec<Skill>>,
+    #[default]
+    pub theme: String,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 }

@@ -13,12 +13,16 @@ pub struct User {
     pub email_verified_at: Option<Timestamp>,
     #[default]
     pub is_admin: bool,
+    #[default]
+    pub theme: String,
     #[serde(skip)]
     pub password: PasswordHash,
     #[serde(skip)]
     pub remember_token: Option<RememberToken>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
+    #[default]
+    pub hacking_level: Option<i64>,
 }
 
 impl From<&User> for Address {
@@ -37,7 +41,9 @@ impl UserFactory {
             email: fake.unique().email(),
             email_verified_at: laravel::now(),
             is_admin: false,
+            theme: "clean".to_string(),
             password: laravel::str::password(32),
+            hacking_level: Some(0),
         })
     }
 
@@ -47,5 +53,17 @@ impl UserFactory {
 
     pub fn unverified(self) -> Self {
         self.state(|user, _| user.email_verified_at(None::<Timestamp>))
+    }
+
+    pub fn clean(self) -> Self {
+        self.state(|user, _| user.theme("clean".to_string()))
+    }
+
+    pub fn dark(self) -> Self {
+        self.state(|user, _| user.theme("dark".to_string()))
+    }
+
+    pub fn acid(self) -> Self {
+        self.state(|user, _| user.theme("acid".to_string()))
     }
 }

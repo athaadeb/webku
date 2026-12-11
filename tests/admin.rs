@@ -1,6 +1,7 @@
-use app::models::{ContactMessage, Post, Project, SocialLink, User};
+use app::models::{ContactMessage, MailAccount, Post, Project, SiteProfile, SocialLink, User};
 use laravel::model::create;
 use laravel::testing::prelude::*;
+use laravel_imap_client::Mail;
 
 const ADMIN_PASSWORD: &str = "rahasia-admin-123";
 
@@ -259,19 +260,19 @@ async fn admin_can_manage_projects(app: Application) -> laravel::Result<()> {
 async fn admin_can_manage_posts_and_their_status(app: Application) -> laravel::Result<()> {
     let user = admin().await;
 
-    let create = [
-        ("title", "Belajar Presentasi dari Nol"),
-        ("slug", "belajar-presentasi-dari-nol"),
-        ("topic", "Presentasi"),
-        ("excerpt", "Catatan belajar menyusun presentasi yang jelas."),
-        ("body", "Paragraf pertama.\n\nParagraf kedua."),
-        ("reading_minutes", "4"),
-        ("status", "draft"),
-    ];
+    let create = json!({
+        "title": "Belajar Presentasi dari Nol",
+        "slug": "belajar-presentasi-dari-nol",
+        "topics": ["Presentasi"],
+        "excerpt": "Catatan belajar menyusun presentasi yang jelas.",
+        "body": "Paragraf pertama.\n\nParagraf kedua.",
+        "reading_minutes": 4,
+        "status": "draft",
+    });
 
     app.post("/admin/blog")
         .acting_as(&user)
-        .form(create)
+        .json(create)
         .await
         .assert_redirect_to("/admin/blog");
 
@@ -290,19 +291,19 @@ async fn admin_can_manage_posts_and_their_status(app: Application) -> laravel::R
         .component("Admin/Posts/Index")
         .has_count("posts", 1);
 
-    let update = [
-        ("title", "Belajar Presentasi dari Nol"),
-        ("slug", "belajar-presentasi-dari-nol"),
-        ("topic", "Presentasi"),
-        ("excerpt", "Catatan belajar menyusun presentasi yang jelas."),
-        ("body", "Paragraf pertama.\n\nParagraf kedua."),
-        ("reading_minutes", "4"),
-        ("status", "published"),
-    ];
+    let update = json!({
+        "title": "Belajar Presentasi dari Nol",
+        "slug": "belajar-presentasi-dari-nol",
+        "topics": ["Presentasi", "Desain Canva"],
+        "excerpt": "Catatan belajar menyusun presentasi yang jelas.",
+        "body": "Paragraf pertama.\n\nParagraf kedua.",
+        "reading_minutes": 4,
+        "status": "published",
+    });
 
     app.put(format!("/admin/blog/{}", post.slug))
         .acting_as(&user)
-        .form(update)
+        .json(update)
         .await
         .assert_redirect_to("/admin/blog");
 
@@ -312,6 +313,7 @@ async fn admin_can_manage_posts_and_their_status(app: Application) -> laravel::R
         published.published_at.is_some(),
         "a published post must have a published timestamp"
     );
+    assert_eq!(published.topics.0, vec!["Presentasi", "Desain Canva"]);
 
     app.delete(format!("/admin/blog/{}", published.slug))
         .acting_as(&user)
@@ -545,6 +547,357 @@ async fn admin_can_manage_social_links(app: Application) -> laravel::Result<()> 
         .assert_redirect_to("/admin/sosial");
 
     app.assert_database_count("social_links", 0).await;
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn admin_can_set_default_theme(app: Application) -> laravel::Result<()> {
+    let user = admin().await;
+
+    app.get("/admin/tampilan")
+        .acting_as(&user)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("Admin/Appearance")
+        .equals("theme", "clean");
+
+    app.put("/admin/tampilan")
+        .acting_as(&user)
+        .json(json!({ "theme": "acid" }))
+        .await
+        .assert_redirect_to("/admin/tampilan");
+
+    let profile = SiteProfile::query()
+        .first()
+        .await?
+        .expect("site profile should exist after saving the theme");
+    assert_eq!(profile.theme, "acid");
+
+    app.put("/admin/tampilan")
+        .acting_as(&user)
+        .json(json!({ "theme": "neon" }))
+        .await
+        .assert_status(422)
+        .assert_invalid(&["theme"]);
+
+    Ok(())
+}
+
+async fn mail_account() -> MailAccount {
+    create!(MailAccount::factory() {
+        name: "Kotak Masuk Utama",
+        email: "admin@example.com",
+        imap_username: "admin@example.com",
+        smtp_username: "admin@example.com",
+    })
+    .await
+    .expect("failed to create mail account")
+}
+
+fn raw_mail(subject: &str, body: &str) -> Vec<u8> {
+    Mail::new()
+        .from("Pengirim <pengirim@example.com>")
+        .to("admin@example.com")
+        .subject(subject)
+        .text(body)
+        .to_bytes()
+}
+
+#[laravel::test]
+async fn guests_are_redirected_from_admin_email(app: Application) {
+    app.get("/admin/email").await.assert_redirect_to("/admin/login");
+    app.get("/admin/email/pengaturan")
+        .await
+        .assert_redirect_to("/admin/login");
+    app.delete("/admin/email/1").await.assert_redirect_to("/admin/login");
+}
+
+#[laravel::test]
+async fn admin_can_save_and_update_mail_credentials(app: Application) -> laravel::Result<()> {
+    let user = admin().await;
+
+    app.get("/admin/email/pengaturan")
+        .acting_as(&user)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("Admin/Email/Settings")
+        .has("defaults");
+
+    app.put("/admin/email/pengaturan")
+        .acting_as(&user)
+        .json(json!({
+            "name": "Kotak Masuk Utama",
+            "email": "admin@example.com",
+            "imap_host": "imap.example.com",
+            "imap_port": 993,
+            "imap_encryption": "ssl",
+            "imap_username": "admin@example.com",
+            "imap_password": "rahasia-imap",
+            "smtp_host": "smtp.example.com",
+            "smtp_port": 465,
+            "smtp_encryption": "ssl",
+            "smtp_username": "admin@example.com",
+            "smtp_password": "rahasia-smtp",
+            "from_name": "Athaa",
+        }))
+        .await
+        .assert_redirect_to("/admin/email/pengaturan");
+
+    let account = MailAccount::query()
+        .first()
+        .await?
+        .expect("credentials should be stored");
+
+    assert_eq!(account.imap_host, "imap.example.com");
+    assert_eq!(account.imap_password.as_str(), "rahasia-imap");
+    assert_eq!(account.smtp_password.as_str(), "rahasia-smtp");
+    assert_eq!(account.from_name.as_deref(), Some("Athaa"));
+
+    app.put("/admin/email/pengaturan")
+        .acting_as(&user)
+        .json(json!({
+            "name": "Kotak Masuk Baru",
+            "email": "admin@example.com",
+            "imap_host": "imap.example.com",
+            "imap_port": 993,
+            "imap_encryption": "ssl",
+            "imap_username": "admin@example.com",
+            "imap_password": "",
+            "smtp_host": "smtp.example.com",
+            "smtp_port": 465,
+            "smtp_encryption": "ssl",
+            "smtp_username": "admin@example.com",
+            "smtp_password": "",
+            "from_name": "",
+        }))
+        .await
+        .assert_redirect_to("/admin/email/pengaturan");
+
+    let account = MailAccount::query()
+        .first()
+        .await?
+        .expect("credentials should still exist");
+
+    assert_eq!(account.name, "Kotak Masuk Baru");
+    assert_eq!(account.from_name, None);
+    assert_eq!(
+        account.imap_password.as_str(),
+        "rahasia-imap",
+        "an empty password should keep the stored one"
+    );
+    assert_eq!(account.smtp_password.as_str(), "rahasia-smtp");
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn saving_mail_credentials_requires_passwords_on_first_save(app: Application) -> laravel::Result<()> {
+    let user = admin().await;
+
+    app.put("/admin/email/pengaturan")
+        .acting_as(&user)
+        .json(json!({
+            "name": "Kotak Masuk Utama",
+            "email": "admin@example.com",
+            "imap_host": "imap.example.com",
+            "imap_port": 993,
+            "imap_encryption": "ssl",
+            "imap_username": "admin@example.com",
+            "imap_password": "",
+            "smtp_host": "smtp.example.com",
+            "smtp_port": 465,
+            "smtp_encryption": "ssl",
+            "smtp_username": "admin@example.com",
+            "smtp_password": "",
+        }))
+        .await
+        .assert_status(422)
+        .assert_invalid(&["imap_password", "smtp_password"]);
+
+    assert!(MailAccount::query().first().await?.is_none());
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn admin_can_list_inbox_messages_over_imap(app: Application) -> laravel::Result<()> {
+    let user = admin().await;
+    mail_account().await;
+
+    let mailbox = laravel_imap_client::fake();
+    let mailbox = mailbox.user("admin@example.com");
+    mailbox.append("INBOX", raw_mail("Halo dari pengirim", "Isi pesan pertama."));
+
+    app.get("/admin/email")
+        .acting_as(&user)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("Admin/Email/Index")
+        .has("account")
+        .has("messages")
+        .has("error");
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn admin_can_read_and_delete_an_email(app: Application) -> laravel::Result<()> {
+    let user = admin().await;
+    mail_account().await;
+
+    let mailbox = laravel_imap_client::fake();
+    let mailbox = mailbox.user("admin@example.com");
+    let uid = mailbox.append("INBOX", raw_mail("Halo dari pengirim", "Isi pesan pertama."));
+
+    app.get(format!("/admin/email/{uid}"))
+        .acting_as(&user)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("Admin/Email/Show")
+        .has("message");
+
+    mailbox.assert_flagged("INBOX", uid, "Seen");
+    mailbox.assert_message_count("INBOX", 1);
+
+    app.delete(format!("/admin/email/{uid}"))
+        .acting_as(&user)
+        .await
+        .assert_redirect_to("/admin/email");
+
+    mailbox.assert_message_count("INBOX", 0);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn admin_can_view_email_folders_and_compose_page(app: Application) -> laravel::Result<()> {
+    let user = admin().await;
+    mail_account().await;
+
+    let mailbox = laravel_imap_client::fake();
+    let mailbox = mailbox.user("admin@example.com");
+    let sent_uid = mailbox.append("Sent", raw_mail("Email terkirim", "Isi pesan terkirim."));
+    mailbox.append("Junk", raw_mail("Promo spam", "Isi spam."));
+    mailbox.append("Drafts", raw_mail("Draf laporan", "Isi draf."));
+    mailbox.append("Trash", raw_mail("Pesan lama", "Isi sampah."));
+
+    app.get("/admin/email/tulis")
+        .acting_as(&user)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("Admin/Email/Compose")
+        .has("account");
+
+    for (path, slug) in [
+        ("/admin/email/kotak-masuk", "kotak-masuk"),
+        ("/admin/email/terkirim", "terkirim"),
+        ("/admin/email/junk", "junk"),
+        ("/admin/email/draf", "draf"),
+        ("/admin/email/sampah", "sampah"),
+    ] {
+        app.get(path)
+            .acting_as(&user)
+            .await
+            .assert_ok()
+            .assert_inertia()
+            .component("Admin/Email/Index")
+            .equals("folder.slug", slug);
+    }
+
+    app.get(format!("/admin/email/terkirim/{sent_uid}"))
+        .acting_as(&user)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("Admin/Email/Show")
+        .equals("folder.slug", "terkirim")
+        .has("message");
+
+    app.delete(format!("/admin/email/terkirim/{sent_uid}"))
+        .acting_as(&user)
+        .await
+        .assert_redirect_to("/admin/email/terkirim");
+
+    mailbox.assert_message_count("Sent", 0);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn admin_can_read_html_email_and_download_attachment(app: Application) -> laravel::Result<()> {
+    let user = admin().await;
+    mail_account().await;
+
+    let raw_multipart = concat!(
+        "From: pengirim@example.com\r\n",
+        "To: admin@example.com\r\n",
+        "Subject: Laporan HTML\r\n",
+        "MIME-Version: 1.0\r\n",
+        "Content-Type: multipart/mixed; boundary=\"BOUNDARY123\"\r\n",
+        "\r\n",
+        "--BOUNDARY123\r\n",
+        "Content-Type: text/html; charset=utf-8\r\n",
+        "\r\n",
+        "<h1>Halo Dunia</h1><p>Isi HTML</p>\r\n",
+        "--BOUNDARY123\r\n",
+        "Content-Type: text/plain; name=\"catatan.txt\"\r\n",
+        "Content-Disposition: attachment; filename=\"catatan.txt\"\r\n",
+        "\r\n",
+        "Isi lampiran teks\r\n",
+        "--BOUNDARY123--\r\n"
+    );
+
+    let mailbox = laravel_imap_client::fake();
+    let mailbox = mailbox.user("admin@example.com");
+    let uid = mailbox.append("INBOX", raw_multipart);
+
+    app.get(format!("/admin/email/{uid}"))
+        .acting_as(&user)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("Admin/Email/Show")
+        .has("message.html_body")
+        .has("message.attachments");
+
+    let part_number = mailbox.messages("INBOX")[0].attachments()[0].part_number();
+
+    app.get(format!("/admin/email/{uid}/lampiran/{part_number}"))
+        .acting_as(&user)
+        .await
+        .assert_ok()
+        .assert_header("content-disposition", "attachment; filename=\"catatan.txt\"");
+
+    app.get(format!("/admin/email/tulis?reply_uid={uid}&reply_folder=kotak-masuk"))
+        .acting_as(&user)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("Admin/Email/Compose")
+        .equals("initial.to", "pengirim@example.com")
+        .equals("initial.subject", "Re: Laporan HTML")
+        .has("initial.body");
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn composing_an_email_validates_its_fields(app: Application) -> laravel::Result<()> {
+    let user = admin().await;
+    mail_account().await;
+
+    app.post("/admin/email/kirim")
+        .acting_as(&user)
+        .json(json!({ "to": "bukan-email", "subject": "", "body": "" }))
+        .await
+        .assert_status(422)
+        .assert_invalid(&["to", "subject", "body"]);
 
     Ok(())
 }

@@ -163,3 +163,34 @@ async fn verified_user_can_log_in_visit_dashboard_and_log_out(app: Application) 
 
     Ok(())
 }
+
+#[laravel::test]
+async fn member_can_save_theme_preference(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+
+    app.patch("/dasbor/tema")
+        .acting_as(&user)
+        .from("/dasbor")
+        .form([("theme", "acid")])
+        .await
+        .assert_redirect_to("/dasbor");
+
+    let updated = User::find_or_fail(user.id).await?;
+    assert_eq!(updated.theme, "acid");
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn theme_preference_rejects_unknown_value(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+
+    app.patch("/dasbor/tema")
+        .acting_as(&user)
+        .from("/dasbor")
+        .form([("theme", "neon")])
+        .await
+        .assert_redirect_back_with_errors(&["theme"]);
+
+    Ok(())
+}

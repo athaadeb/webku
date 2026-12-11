@@ -246,7 +246,7 @@ export default function Dashboard({
                                             <span className="min-w-0">
                                                 <span className="block truncate text-sm font-medium">{post.title}</span>
                                                 <span className="mt-0.5 block text-xs text-stone-500 dark:text-zinc-500">
-                                                    {post.topic} &middot; {formatDate(post.published_at)}
+                                                    {post.topics.join(', ')} &middot; {formatDate(post.published_at)}
                                                 </span>
                                             </span>
                                             <span

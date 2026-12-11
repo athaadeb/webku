@@ -1,4 +1,4 @@
-use laravel::db::Condition;
+use laravel::db::{self, Condition};
 use laravel::model::{Faker, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
 
@@ -7,7 +7,7 @@ pub struct Post {
     pub id: i64,
     pub title: String,
     pub slug: String,
-    pub topic: String,
+    pub topics: db::Json<Vec<String>>,
     pub excerpt: String,
     pub body: String,
     #[default]
@@ -31,7 +31,9 @@ impl PostFactory {
         create!(Post {
             title: fake.sentence(),
             slug: fake.unique().slug(),
-            topic: *fake.pick(&["Python", "Desain Canva", "Presentasi", "Bahasa Inggris"]),
+            topics: db::Json(vec![
+                (*fake.pick(&["Python", "Desain Canva", "Presentasi", "Bahasa Inggris"])).to_string()
+            ]),
             excerpt: fake.paragraph(),
             body: fake.paragraphs(3),
             reading_minutes: fake.number(2..=7),

@@ -1,5 +1,7 @@
 import { Link } from '@inertiajs/react';
 
+import { EnglishStudyClubDemo } from '@/components/EnglishStudyClubDemo';
+import { PointerReflexGame } from '@/components/PointerReflexGame';
 import { PortfolioLayout } from '@/layouts/PortfolioLayout';
 import { Markdown } from '@/lib/markdown';
 import type { Project } from '@/types/portfolio';
@@ -59,6 +61,9 @@ export default function ProjectsShow({ project, relatedProjects }: ProjectsShowP
                             </ul>
                         </div>
                     </header>
+
+                    {project.slug === 'english-study-club-flashcard-quiz' && <EnglishStudyClubDemo />}
+                    {project.slug === 'mini-game-tangkap-target' && <PointerReflexGame />}
 
                     <Markdown
                         content={project.description}

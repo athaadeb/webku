@@ -1,5 +1,7 @@
+pub mod appearance;
 pub mod auth;
 pub mod dashboard;
+pub mod email;
 pub mod homepage;
 pub mod messages;
 pub mod posts;

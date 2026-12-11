@@ -36,7 +36,7 @@ export interface Post {
     id: number;
     title: string;
     slug: string;
-    topic: string;
+    topics: string[];
     excerpt: string;
     body: string;
     reading_minutes: number;

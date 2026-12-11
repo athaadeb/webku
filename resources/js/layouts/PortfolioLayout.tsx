@@ -44,16 +44,12 @@ const FALLBACK_NAV: NavData = {
     ],
     featured_projects: [],
     latest_projects: [],
-    blog_topics: [
-        { name: 'Python', count: 0, href: '/blog?topik=Python' },
-        { name: 'Desain Canva', count: 0, href: '/blog?topik=Desain%20Canva' },
-        { name: 'Presentasi', count: 0, href: '/blog?topik=Presentasi' },
-        { name: 'Bahasa Inggris', count: 0, href: '/blog?topik=Bahasa%20Inggris' },
-    ],
+    blog_topics: [],
     recommended_posts: [],
     latest_posts: [],
     social_links: [],
     search_items: [],
+    default_theme: 'clean',
 };
 
 function asArray<T>(value: unknown): T[] {
@@ -93,7 +89,7 @@ function normalizeCategories(raw: unknown): NavCategory[] {
 
 function normalizeTopics(raw: unknown): NavTopic[] {
     const items = asArray<unknown>(raw);
-    if (items.length === 0) return FALLBACK_NAV.blog_topics;
+    if (items.length === 0) return [];
     if (typeof items[0] === 'string') {
         return (items as string[]).map((name) => ({ name, count: 0, href: `/blog?topik=${encodeURIComponent(name)}` }));
     }
@@ -310,7 +306,7 @@ export function PortfolioLayout({ children }: { children: ReactNode }) {
                                     Debian
                                 </span>
                             </span>
-                            <span className="mt-1 hidden text-[10px] font-medium tracking-[0.18em] text-stone-500 uppercase lg:inline dark:text-zinc-500">
+                            <span className="mt-1 hidden text-[10px] font-medium tracking-[0.18em] text-stone-600 uppercase lg:inline dark:text-zinc-400">
                                 Portofolio
                             </span>
                         </span>
@@ -377,7 +373,7 @@ export function PortfolioLayout({ children }: { children: ReactNode }) {
                             className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xl border border-stone-200/80 bg-white/80 text-stone-700 transition hover:border-stone-300 hover:bg-white hover:text-stone-950 focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:outline-none lg:min-h-9 lg:min-w-0 lg:px-2.5 dark:border-zinc-800 dark:bg-zinc-900/80 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:text-zinc-100 dark:focus-visible:ring-teal-400"
                         >
                             <SearchIcon className="size-4" />
-                            <kbd className="hidden rounded bg-stone-100 px-1.5 py-0.5 font-mono text-[10px] font-medium text-stone-500 lg:inline dark:bg-zinc-800 dark:text-zinc-400">
+                            <kbd className="hidden rounded bg-stone-100 px-1.5 py-0.5 font-mono text-[10px] font-medium text-stone-600 lg:inline dark:bg-zinc-800 dark:text-zinc-300">
                                 ⌘K
                             </kbd>
                         </button>

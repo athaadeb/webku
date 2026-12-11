@@ -1,6 +1,9 @@
 use laravel::cache;
 use laravel::prelude::*;
+use laravel::time::Timestamp;
 use serde::{Deserialize, Serialize};
+
+use std::collections::HashMap;
 
 use crate::models::{Post, Project, SocialLink};
 use crate::support::{Internship, Profile};
@@ -102,6 +105,7 @@ pub struct NavData {
     pub latest_posts: Vec<NavPostCard>,
     pub social_links: Vec<NavSocialLink>,
     pub search_items: Vec<NavSearchItem>,
+    pub default_theme: String,
 }
 
 impl NavData {
@@ -228,6 +232,7 @@ impl NavData {
             latest_posts,
             social_links,
             search_items,
+            default_theme: profile.theme,
         })
     }
 }
@@ -260,7 +265,7 @@ fn post_card(post: &Post) -> NavPostCard {
         id: post.id,
         title: post.title.clone(),
         slug: post.slug.clone(),
-        topic: post.topic.clone(),
+        topic: post.topics.0.join(", "),
         excerpt: post.excerpt.clone(),
         date,
         reading_minutes: post.reading_minutes,
@@ -298,31 +303,45 @@ fn collect_categories(projects: &[Project]) -> Vec<NavCategory> {
 }
 
 fn collect_topics(posts: &[Post]) -> Vec<NavTopic> {
-    let mut counts: std::collections::BTreeMap<String, usize> = std::collections::BTreeMap::new();
+    let mut counts: HashMap<String, usize> = HashMap::new();
+    let mut latest: HashMap<String, Timestamp> = HashMap::new();
+
     for post in posts {
-        let name = post.topic.trim();
-        if !name.is_empty() {
+        let stamp = post.published_at.unwrap_or(post.created_at);
+
+        for topic in &post.topics.0 {
+            let name = topic.trim();
+            if name.is_empty() {
+                continue;
+            }
+
             *counts.entry(name.to_string()).or_insert(0) += 1;
+            latest
+                .entry(name.to_string())
+                .and_modify(|current| {
+                    if stamp > *current {
+                        *current = stamp;
+                    }
+                })
+                .or_insert(stamp);
         }
     }
 
-    if counts.is_empty() {
-        return ["Python", "Desain Canva", "Presentasi", "Bahasa Inggris"]
-            .into_iter()
-            .map(|name| NavTopic {
-                name: name.into(),
-                count: 0,
-                href: format!("/blog?topik={}", url_encode(name)),
-            })
-            .collect();
-    }
+    let mut names: Vec<String> = counts.keys().cloned().collect();
+    names.sort_by(|a, b| {
+        counts[b]
+            .cmp(&counts[a])
+            .then_with(|| latest.get(b).cmp(&latest.get(a)))
+            .then_with(|| a.cmp(b))
+    });
+    names.truncate(5);
 
-    counts
+    names
         .into_iter()
-        .map(|(name, count)| NavTopic {
+        .map(|name| NavTopic {
             href: format!("/blog?topik={}", url_encode(&name)),
+            count: counts[&name],
             name,
-            count,
         })
         .collect()
 }
@@ -416,7 +435,7 @@ fn build_search_items(
             title: post.title.clone(),
             subtitle: post.excerpt.clone(),
             href: format!("/blog/{}", post.slug),
-            group: format!("Blog · {}", post.topic),
+            group: format!("Blog · {}", post.topics.0.join(", ")),
         });
     }
 

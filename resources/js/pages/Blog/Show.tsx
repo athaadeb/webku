@@ -36,9 +36,14 @@ export default function BlogShow({ post, relatedPosts, profile }: BlogShowProps)
 
                         <div className="relative space-y-5">
                             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-stone-500 dark:text-zinc-400">
-                                <span className="rounded-full bg-teal-700/10 px-2.5 py-0.5 font-semibold text-teal-800 dark:bg-teal-400/15 dark:text-teal-300">
-                                    {post.topic}
-                                </span>
+                                {post.topics.map((topic) => (
+                                    <span
+                                        key={topic}
+                                        className="rounded-full bg-teal-700/10 px-2.5 py-0.5 font-semibold text-teal-800 dark:bg-teal-400/15 dark:text-teal-300"
+                                    >
+                                        {topic}
+                                    </span>
+                                ))}
                                 <time dateTime={post.published_at ?? undefined}>{formatDate(post.published_at)}</time>
                                 <span aria-hidden="true">&middot;</span>
                                 <span>{post.reading_minutes} menit baca</span>
@@ -109,7 +114,9 @@ export default function BlogShow({ post, relatedPosts, profile }: BlogShowProps)
                         <dl className="mt-4 space-y-2 border-t border-stone-100 pt-4 text-sm dark:border-zinc-800">
                             <div className="flex items-center justify-between gap-3">
                                 <dt className="text-stone-500 dark:text-zinc-500">Topik</dt>
-                                <dd className="font-medium text-stone-800 dark:text-zinc-200">{post.topic}</dd>
+                                <dd className="text-right font-medium text-stone-800 dark:text-zinc-200">
+                                    {post.topics.join(', ')}
+                                </dd>
                             </div>
                             <div className="flex items-center justify-between gap-3">
                                 <dt className="text-stone-500 dark:text-zinc-500">Terbit</dt>
@@ -143,7 +150,7 @@ export default function BlogShow({ post, relatedPosts, profile }: BlogShowProps)
                                                 {related.title}
                                             </p>
                                             <p className="mt-0.5 text-xs text-stone-500 dark:text-zinc-500">
-                                                {related.topic} &middot; {formatDate(related.published_at)}
+                                                {related.topics.join(', ')} &middot; {formatDate(related.published_at)}
                                             </p>
                                         </Link>
                                     </li>

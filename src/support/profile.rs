@@ -22,6 +22,7 @@ pub struct Profile {
     pub bio: Vec<String>,
     pub skills: Vec<Skill>,
     pub interests: Vec<String>,
+    pub theme: String,
 }
 
 impl Profile {
@@ -46,6 +47,7 @@ impl Profile {
             bio: profile.bio.0.clone(),
             skills: profile.skills.0.clone(),
             interests: profile.interests.0.clone(),
+            theme: profile.theme.clone(),
         }
     }
 
@@ -95,6 +97,7 @@ impl Profile {
                 "Public Speaking & Diskusi".into(),
                 "Proyek Kolaborasi Pelajar".into(),
             ],
+            theme: "clean".into(),
         }
     }
 }

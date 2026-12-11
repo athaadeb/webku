@@ -12,5 +12,6 @@ export function formatDate(iso: string | null): string {
         day: 'numeric',
         month: 'long',
         year: 'numeric',
+        timeZone: 'Asia/Jakarta',
     }).format(parsed);
 }

@@ -1,5 +1,5 @@
 import { Link, useForm } from '@inertiajs/react';
-import { type FormEvent } from 'react';
+import { type FormEvent, type KeyboardEvent, useState } from 'react';
 
 import { MarkdownEditor } from '@/components/MarkdownEditor';
 import { AdminLayout } from '@/layouts/AdminLayout';
@@ -7,6 +7,7 @@ import type { Post } from '@/types/portfolio';
 
 interface PostFormProps {
     post?: Post | null;
+    topic_options: string[];
 }
 
 interface TextFieldProps {
@@ -79,7 +80,101 @@ function TextArea({ id, label, value, error, rows = 4, onChange }: TextAreaProps
     );
 }
 
-export default function PostForm({ post }: PostFormProps) {
+interface TopicsFieldProps {
+    value: string[];
+    options: string[];
+    error?: string;
+    onChange: (value: string[]) => void;
+}
+
+function TopicsField({ value, options, error, onChange }: TopicsFieldProps) {
+    const [query, setQuery] = useState('');
+
+    function addTopic(raw: string) {
+        const topic = raw.trim().replace(/,+$/, '');
+
+        if (!topic || value.length >= 5) {
+            setQuery('');
+            return;
+        }
+
+        if (value.some((item) => item.toLowerCase() === topic.toLowerCase())) {
+            setQuery('');
+            return;
+        }
+
+        onChange([...value, topic]);
+        setQuery('');
+    }
+
+    function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+        if (event.key === 'Enter' || event.key === ',') {
+            event.preventDefault();
+            addTopic(query);
+        } else if (event.key === 'Backspace' && query === '' && value.length > 0) {
+            onChange(value.slice(0, -1));
+        }
+    }
+
+    return (
+        <div className="space-y-1.5 sm:col-span-2">
+            <label htmlFor="topics" className="block text-sm font-medium">
+                Topik
+            </label>
+            <div
+                className={`flex flex-wrap items-center gap-2 rounded-lg border bg-stone-50 px-3 py-2 dark:bg-zinc-950 ${
+                    error ? 'border-red-400 dark:border-red-500' : 'border-stone-300 dark:border-zinc-700'
+                }`}
+            >
+                {value.map((topic) => (
+                    <span
+                        key={topic}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-teal-700/10 px-2.5 py-1 text-xs font-medium text-teal-800 dark:bg-teal-400/15 dark:text-teal-300"
+                    >
+                        {topic}
+                        <button
+                            type="button"
+                            aria-label={`Hapus topik ${topic}`}
+                            onClick={() => onChange(value.filter((item) => item !== topic))}
+                            className="text-teal-700/70 transition hover:text-teal-900 dark:text-teal-300/70 dark:hover:text-teal-100"
+                        >
+                            &times;
+                        </button>
+                    </span>
+                ))}
+                <input
+                    id="topics"
+                    name="topics"
+                    list="post-topic-options"
+                    value={query}
+                    onChange={(event) => setQuery(event.target.value)}
+                    onKeyDown={handleKeyDown}
+                    onBlur={() => addTopic(query)}
+                    aria-invalid={Boolean(error)}
+                    aria-describedby={error ? 'topics-error' : 'topics-hint'}
+                    placeholder={value.length >= 5 ? 'Maksimal 5 topik' : 'Cari atau buat topik baru...'}
+                    disabled={value.length >= 5}
+                    className="min-w-40 flex-1 bg-transparent py-1 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none disabled:cursor-not-allowed dark:text-zinc-100 dark:placeholder:text-zinc-500"
+                />
+                <datalist id="post-topic-options">
+                    {options.map((option) => (
+                        <option key={option} value={option} />
+                    ))}
+                </datalist>
+            </div>
+            <p id="topics-hint" className="text-xs text-stone-500 dark:text-zinc-500">
+                Tekan Enter atau koma untuk menambah. Topik baru otomatis dibuat.
+            </p>
+            {error && (
+                <p id="topics-error" className="text-xs font-medium text-red-600 dark:text-red-400">
+                    {error}
+                </p>
+            )}
+        </div>
+    );
+}
+
+export default function PostForm({ post, topic_options }: PostFormProps) {
     const {
         data,
         setData,
@@ -90,7 +185,7 @@ export default function PostForm({ post }: PostFormProps) {
     } = useForm({
         title: post?.title ?? '',
         slug: post?.slug ?? '',
-        topic: post?.topic ?? '',
+        topics: post?.topics ?? [],
         excerpt: post?.excerpt ?? '',
         body: post?.body ?? '',
         reading_minutes: post?.reading_minutes ?? 3,
@@ -134,13 +229,6 @@ export default function PostForm({ post }: PostFormProps) {
                         onChange={(value) => setData('slug', value)}
                     />
                     <TextField
-                        id="topic"
-                        label="Topik"
-                        value={data.topic}
-                        error={errors.topic}
-                        onChange={(value) => setData('topic', value)}
-                    />
-                    <TextField
                         id="reading_minutes"
                         label="Waktu baca (menit)"
                         type="number"
@@ -149,6 +237,13 @@ export default function PostForm({ post }: PostFormProps) {
                         onChange={(value) => setData('reading_minutes', Number(value))}
                     />
                 </div>
+
+                <TopicsField
+                    value={data.topics}
+                    options={topic_options}
+                    error={errors.topics}
+                    onChange={(value) => setData('topics', value)}
+                />
 
                 <TextArea
                     id="excerpt"

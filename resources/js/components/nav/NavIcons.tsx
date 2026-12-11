@@ -199,3 +199,21 @@ export function GraduationCapIcon({ className = 'size-3.5' }: { className?: stri
         </svg>
     );
 }
+
+export function EmailIcon({ className = 'size-3.5' }: { className?: string }) {
+    return (
+        <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.9"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className={className}
+        >
+            <rect width="20" height="16" x="2" y="4" rx="2" />
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-1.03.37h-1.47a1.94 1.94 0 0 1-1.03-.37L2 7" />
+        </svg>
+    );
+}

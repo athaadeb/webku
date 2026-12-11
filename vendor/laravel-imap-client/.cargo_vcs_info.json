@@ -1,0 +1,6 @@
+{
+  "git": {
+    "sha1": "ef5f92cec99c5910537ab72e632b749b4d6e7faf"
+  },
+  "path_in_vcs": "crates/imap-client"
+}

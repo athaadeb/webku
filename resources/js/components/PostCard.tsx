@@ -18,7 +18,7 @@ export function PostCard({ post }: PostCardProps) {
             <div className="relative">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-stone-500 dark:text-zinc-400">
                     <span className="rounded-full bg-teal-700/10 px-2.5 py-0.5 font-semibold text-teal-800 dark:bg-teal-400/15 dark:text-teal-300">
-                        {post.topic}
+                        {post.topics.join(', ')}
                     </span>
                     <time dateTime={post.published_at ?? undefined}>{formatDate(post.published_at)}</time>
                     <span aria-hidden="true">&middot;</span>

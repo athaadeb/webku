@@ -1,3 +1,4 @@
+use laravel::db;
 use laravel::head::{self, Head};
 use laravel::inertia::{self, Page, props};
 use laravel::model::{create, update};
@@ -20,11 +21,15 @@ pub struct PostForm {
         max_length(180).message("Slug maksimal :max karakter.")
     )]
     pub slug: String,
+    #[fill(skip)]
     #[validate(
-        required.message("Topik wajib diisi."),
-        max_length(100).message("Topik maksimal :max karakter.")
+        required.message("Minimal satu topik."),
+        min_items(1).message("Minimal satu topik."),
+        max_items(5).message("Maksimal 5 topik."),
+        distinct.message("Topik tidak boleh duplikat."),
+        each(required, max_length(100).message("Topik maksimal :max karakter."))
     )]
-    pub topic: String,
+    pub topics: Vec<String>,
     #[validate(
         required.message("Ringkasan wajib diisi."),
         max_length(500).message("Ringkasan maksimal :max karakter.")
@@ -54,37 +59,58 @@ pub async fn index() -> laravel::Result<Page> {
         .get()
         .await?;
 
-    Ok(inertia::render("Admin/Posts/Index", props! { posts }))
+    let topic_options = topic_options(&posts);
+
+    Ok(inertia::render("Admin/Posts/Index", props! { posts, topic_options }))
 }
 
-pub async fn create() -> Page {
+pub async fn create() -> laravel::Result<Page> {
     head::merge(Head::new().title("Tambah Tulisan"));
 
-    inertia::render("Admin/Posts/Form", props! { post => Option::<Post>::None })
+    let topic_options = topic_options(&Post::query().get().await?);
+
+    Ok(inertia::render(
+        "Admin/Posts/Form",
+        props! { post => Option::<Post>::None, topic_options },
+    ))
 }
 
 pub async fn store(Valid(form): Valid<PostForm>) -> laravel::Result<Redirect> {
     ensure_unique_slug(&form.slug, None).await?;
 
     let published_at = published_at(&form.status, None);
+    let topics = db::Json(form.topics.clone());
 
-    create!(Post { published_at, ..form }).await?;
+    create!(Post {
+        published_at,
+        topics,
+        ..form
+    })
+    .await?;
 
     Ok(Redirect::to("/admin/blog").with("status", "Tulisan berhasil ditambahkan."))
 }
 
-pub async fn edit(post: Post) -> Page {
+pub async fn edit(post: Post) -> laravel::Result<Page> {
     head::merge(Head::new().title("Ubah Tulisan"));
 
-    inertia::render("Admin/Posts/Form", props! { post })
+    let topic_options = topic_options(&Post::query().get().await?);
+
+    Ok(inertia::render("Admin/Posts/Form", props! { post, topic_options }))
 }
 
 pub async fn update(mut post: Post, Valid(form): Valid<PostForm>) -> laravel::Result<Redirect> {
     ensure_unique_slug(&form.slug, Some(post.id)).await?;
 
     let published_at = published_at(&form.status, post.published_at);
+    let topics = db::Json(form.topics.clone());
 
-    update!(post { published_at, ..form }).await?;
+    update!(post {
+        published_at,
+        topics,
+        ..form
+    })
+    .await?;
 
     Ok(Redirect::to("/admin/blog").with("status", "Tulisan berhasil diperbarui."))
 }
@@ -95,6 +121,15 @@ pub async fn destroy(post: Post) -> laravel::Result<Redirect> {
     post.delete().await?;
 
     Ok(Redirect::to("/admin/blog").with("status", format!("Tulisan \"{title}\" dihapus.")))
+}
+
+fn topic_options(posts: &[Post]) -> Vec<String> {
+    let mut topics: Vec<String> = posts.iter().flat_map(|post| post.topics.0.iter().cloned()).collect();
+
+    topics.sort_by_key(|topic| topic.to_lowercase());
+    topics.dedup_by(|a, b| a.eq_ignore_ascii_case(b));
+
+    topics
 }
 
 async fn ensure_unique_slug(slug: &str, ignore: Option<i64>) -> laravel::Result<()> {

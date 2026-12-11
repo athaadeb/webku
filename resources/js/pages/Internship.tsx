@@ -149,7 +149,7 @@ export default function InternshipPage({ internship }: InternshipProps) {
                             </p>
                             <dl className="grid gap-3 pt-2 sm:grid-cols-2">
                                 <div className="rounded-xl bg-stone-50 p-3 dark:bg-zinc-950/60">
-                                    <dt className="text-[11px] font-medium tracking-wide text-stone-500 uppercase dark:text-zinc-500">
+                                    <dt className="text-[11px] font-medium tracking-wide text-stone-600 uppercase dark:text-zinc-400">
                                         Sekolah
                                     </dt>
                                     <dd className="mt-1 text-sm font-medium text-stone-900 dark:text-zinc-100">
@@ -157,7 +157,7 @@ export default function InternshipPage({ internship }: InternshipProps) {
                                     </dd>
                                 </div>
                                 <div className="rounded-xl bg-stone-50 p-3 dark:bg-zinc-950/60">
-                                    <dt className="text-[11px] font-medium tracking-wide text-stone-500 uppercase dark:text-zinc-500">
+                                    <dt className="text-[11px] font-medium tracking-wide text-stone-600 uppercase dark:text-zinc-400">
                                         Lokasi
                                     </dt>
                                     <dd className="mt-1 text-sm font-medium text-stone-900 dark:text-zinc-100">
@@ -173,7 +173,7 @@ export default function InternshipPage({ internship }: InternshipProps) {
                                     key={stat.label}
                                     className="flex flex-col justify-between rounded-2xl border border-stone-200/80 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900/70"
                                 >
-                                    <dt className="text-[11px] font-medium tracking-wide text-stone-500 uppercase dark:text-zinc-500">
+                                    <dt className="text-[11px] font-medium tracking-wide text-stone-600 uppercase dark:text-zinc-400">
                                         {stat.label}
                                     </dt>
                                     <dd>
@@ -245,7 +245,7 @@ export default function InternshipPage({ internship }: InternshipProps) {
                                         {activeWeek.label}
                                     </span>
                                     <span className="text-stone-500 dark:text-zinc-400">{activeWeek.range}</span>
-                                    <span className="text-stone-400 dark:text-zinc-500">
+                                    <span className="text-stone-600 dark:text-zinc-400">
                                         {activeWeek.media_count} media
                                     </span>
                                 </div>
@@ -397,7 +397,7 @@ export default function InternshipPage({ internship }: InternshipProps) {
                                     <span className="inline-flex size-9 items-center justify-center rounded-full bg-teal-700/10 text-sm font-semibold text-teal-700 dark:bg-teal-400/15 dark:text-teal-300">
                                         {step.number}
                                     </span>
-                                    <span className="text-[11px] font-medium tracking-wide text-stone-400 uppercase dark:text-zinc-500">
+                                    <span className="text-[11px] font-medium tracking-wide text-stone-600 uppercase dark:text-zinc-400">
                                         Tahap
                                     </span>
                                 </div>

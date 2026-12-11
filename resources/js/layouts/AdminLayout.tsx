@@ -3,11 +3,18 @@ import { type ReactNode } from 'react';
 
 import { ThemeToggle } from '@/components/ThemeToggle';
 
+interface AdminNavSubItem {
+    href: string;
+    label: string;
+    matches: (url: string) => boolean;
+}
+
 interface AdminNavItem {
     href: string;
     label: string;
     icon: ReactNode;
     matches: (url: string) => boolean;
+    children?: AdminNavSubItem[];
 }
 
 function Icon({ path }: { path: string }) {
@@ -41,6 +48,12 @@ const navItems: AdminNavItem[] = [
         matches: (url) => url.startsWith('/admin/beranda'),
     },
     {
+        href: '/admin/tampilan',
+        label: 'Tampilan',
+        icon: <Icon path="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z" />,
+        matches: (url) => url.startsWith('/admin/tampilan'),
+    },
+    {
         href: '/admin/proyek',
         label: 'Proyek',
         icon: (
@@ -67,6 +80,48 @@ const navItems: AdminNavItem[] = [
         label: 'Pesan',
         icon: <Icon path="M4 5h16v12H7l-3 3z" />,
         matches: (url) => url.startsWith('/admin/pesan'),
+    },
+    {
+        href: '/admin/email',
+        label: 'Email',
+        icon: <Icon path="M3 6h18v12H3zM3 6l9 7 9-7" />,
+        matches: (url) => url.startsWith('/admin/email'),
+        children: [
+            {
+                href: '/admin/email/tulis',
+                label: 'Tulis baru',
+                matches: (url) => url.startsWith('/admin/email/tulis'),
+            },
+            {
+                href: '/admin/email/kotak-masuk',
+                label: 'Kotak masuk',
+                matches: (url) =>
+                    url === '/admin/email' ||
+                    url === '/admin/email/' ||
+                    url.startsWith('/admin/email/kotak-masuk') ||
+                    /^\/admin\/email\/\d+$/.test(url),
+            },
+            {
+                href: '/admin/email/junk',
+                label: 'Spam/Junk',
+                matches: (url) => url.startsWith('/admin/email/junk'),
+            },
+            {
+                href: '/admin/email/terkirim',
+                label: 'Terkirim',
+                matches: (url) => url.startsWith('/admin/email/terkirim'),
+            },
+            {
+                href: '/admin/email/draf',
+                label: 'Draf',
+                matches: (url) => url.startsWith('/admin/email/draf'),
+            },
+            {
+                href: '/admin/email/sampah',
+                label: 'Sampah',
+                matches: (url) => url.startsWith('/admin/email/sampah'),
+            },
+        ],
     },
 ];
 
@@ -107,19 +162,43 @@ export function AdminLayout({ title, description, actions, children }: AdminLayo
                             const active = item.matches(currentPath);
 
                             return (
-                                <Link
-                                    key={item.href}
-                                    href={item.href}
-                                    aria-current={active ? 'page' : undefined}
-                                    className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
-                                        active
-                                            ? 'bg-stone-900 text-white shadow-sm dark:bg-teal-400 dark:text-zinc-950'
-                                            : 'text-stone-600 hover:bg-stone-200/60 hover:text-stone-900 dark:text-zinc-400 dark:hover:bg-zinc-800/70 dark:hover:text-zinc-100'
-                                    }`}
-                                >
-                                    {item.icon}
-                                    {item.label}
-                                </Link>
+                                <div key={item.href} className="space-y-1">
+                                    <Link
+                                        href={item.href}
+                                        aria-current={active ? 'page' : undefined}
+                                        className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+                                            active
+                                                ? 'bg-stone-900 text-white shadow-sm dark:bg-teal-400 dark:text-zinc-950'
+                                                : 'text-stone-600 hover:bg-stone-200/60 hover:text-stone-900 dark:text-zinc-400 dark:hover:bg-zinc-800/70 dark:hover:text-zinc-100'
+                                        }`}
+                                    >
+                                        {item.icon}
+                                        {item.label}
+                                    </Link>
+
+                                    {active && item.children && (
+                                        <div className="ml-4 space-y-0.5 border-l border-stone-200 pl-3 dark:border-zinc-800">
+                                            {item.children.map((child) => {
+                                                const childActive = child.matches(currentPath);
+
+                                                return (
+                                                    <Link
+                                                        key={child.href}
+                                                        href={child.href}
+                                                        aria-current={childActive ? 'page' : undefined}
+                                                        className={`block rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${
+                                                            childActive
+                                                                ? 'bg-teal-700/10 text-teal-800 dark:bg-teal-400/15 dark:text-teal-300'
+                                                                : 'text-stone-600 hover:bg-stone-200/50 hover:text-stone-900 dark:text-zinc-400 dark:hover:bg-zinc-800/60 dark:hover:text-zinc-100'
+                                                        }`}
+                                                    >
+                                                        {child.label}
+                                                    </Link>
+                                                );
+                                            })}
+                                        </div>
+                                    )}
+                                </div>
                             );
                         })}
                     </nav>
@@ -189,6 +268,34 @@ export function AdminLayout({ title, description, actions, children }: AdminLayo
                                 );
                             })}
                         </nav>
+
+                        {currentPath.startsWith('/admin/email') && (
+                            <nav
+                                aria-label="Folder email seluler"
+                                className="flex gap-1 overflow-x-auto border-t border-stone-200/70 px-3 py-2 dark:border-zinc-800/70"
+                            >
+                                {navItems
+                                    .find((item) => item.href === '/admin/email')
+                                    ?.children?.map((child) => {
+                                        const childActive = child.matches(currentPath);
+
+                                        return (
+                                            <Link
+                                                key={child.href}
+                                                href={child.href}
+                                                aria-current={childActive ? 'page' : undefined}
+                                                className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium transition ${
+                                                    childActive
+                                                        ? 'bg-teal-700 text-white dark:bg-teal-400 dark:text-zinc-950'
+                                                        : 'bg-white text-stone-600 dark:bg-zinc-900 dark:text-zinc-400'
+                                                }`}
+                                            >
+                                                {child.label}
+                                            </Link>
+                                        );
+                                    })}
+                            </nav>
+                        )}
                     </header>
 
                     <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-7 sm:px-6 lg:px-8 lg:py-10">

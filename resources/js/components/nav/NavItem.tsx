@@ -5,8 +5,8 @@ import { ArrowRightIcon } from '@/components/nav/NavIcons';
 
 export function NavSectionHeading({ icon, label }: { icon: ReactNode; label: string }) {
     return (
-        <div className="mb-3 flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.14em] text-stone-400 uppercase dark:text-zinc-500">
-            <span className="text-stone-400 dark:text-zinc-500">{icon}</span>
+        <div className="mb-3 flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.14em] text-stone-600 uppercase dark:text-zinc-400">
+            <span className="text-stone-600 dark:text-zinc-400">{icon}</span>
             <span>{label}</span>
         </div>
     );

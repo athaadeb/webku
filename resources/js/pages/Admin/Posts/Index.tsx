@@ -64,7 +64,7 @@ export default function PostsIndex({ posts }: PostsIndexProps) {
                                             </span>
                                         </div>
                                         <p className="text-sm text-stone-600 dark:text-zinc-400">
-                                            {post.topic} &middot; {post.reading_minutes} menit baca
+                                            {post.topics.join(', ')} &middot; {post.reading_minutes} menit baca
                                         </p>
                                         <p className="text-xs text-stone-500 dark:text-zinc-500">
                                             {published ? formatDate(post.published_at) : 'Belum diterbitkan'}

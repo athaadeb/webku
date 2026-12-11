@@ -7,13 +7,13 @@ use crate::models::Project;
 pub async fn projects() -> laravel::Result<()> {
     let items = [
         (
-            "deck-presentasi-karya-ilmiah-remaja",
-            "Deck Presentasi Karya Ilmiah Remaja",
-            "Presentasi & Canva",
-            "Penyusun Materi & Desainer Slide",
-            vec!["Canva", "Presentasi", "Kerja Tim"],
-            "Merancang dek presentasi 16 slide untuk lomba Karya Ilmiah Remaja tingkat sekolah bersama tim beranggotakan tiga pelajar.",
-            "Proyek ini berfokus pada penyusunan alur presentasi yang runtut dari rumusan masalah, ringkasan survei siswa, hingga solusi praktis di lingkungan sekolah.\n\nSaya bertanggung jawab menyusun kerangka cerita tiap slide, mendesain tata letak visual di Canva dengan hirarki tipografi yang jelas, serta mengoordinasikan latihan presentasi dan sesi tanya jawab bersama dua rekan satu tim.",
+            "mini-game-tangkap-target",
+            "Tangkap Target (Mini Game Pointer)",
+            "Game Interaktif",
+            "Pengembang Game & UI",
+            vec!["React", "TypeScript", "Pointer Events"],
+            "Mini game refleks berbasis mouse dan touchpad dengan mode tangkap bintang jatuh dan bidik target cepat.",
+            "Game interaktif ringan yang dirancang khusus untuk memanfaatkan presisi gerak dan klik mouse maupun touchpad.\n\nTersedia dua mode permainan: **Tangkap Bintang** (menggerakkan penangkap secara halus mengikuti posisi pointer sambil menghindari bom) dan **Bidik Target** (melatih kecepatan klik dan menjaga combo beruntun selama 30 detik). Rekor skor tertinggi disimpan otomatis di browser.",
             true,
             1,
         ),
@@ -51,6 +51,14 @@ pub async fn projects() -> laravel::Result<()> {
             4,
         ),
     ];
+
+    if let Some(old_project) = Project::query()
+        .filter(Project::slug.eq("deck-presentasi-karya-ilmiah-remaja"))
+        .first()
+        .await?
+    {
+        old_project.delete().await?;
+    }
 
     for (slug, title, category, role, tools, summary, description, is_featured, sort_order) in items {
         let tools = db::Json(tools.into_iter().map(String::from).collect());

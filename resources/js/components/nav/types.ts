@@ -91,6 +91,7 @@ export interface NavData {
     latest_posts: NavPostCard[];
     social_links: NavSocialLink[];
     search_items: NavSearchItem[];
+    default_theme: string;
 }
 
 export type MegaMenuKey = 'tentang' | 'proyek' | 'blog';

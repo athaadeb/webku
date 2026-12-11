@@ -4,6 +4,7 @@ use laravel::inertia::props;
 use laravel::prelude::*;
 use laravel::rate_limit::TooManyAttempts;
 use laravel::{Application, inertia, model};
+use laravel_imap_client::ImapServiceProvider;
 
 use crate::config::mail::Smtp;
 use crate::http::middleware::{HandleInertiaRequests, example_middleware};
@@ -17,6 +18,9 @@ pub fn configure() -> ApplicationBuilder {
     Application::configure()
         .with_migrations(migrations())
         .with_schema(laravel::db::schema!("database/schema"))
+        .with_providers(|providers| {
+            providers.add(ImapServiceProvider);
+        })
         .with_auth(|auth, _| {
             auth.session::<model::Users<User>>();
         })

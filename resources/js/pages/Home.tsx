@@ -47,7 +47,7 @@ export default function Home({ profile, internship, featuredProjects, recentPost
                                         />
                                         Terbuka untuk kolaborasi
                                     </span>
-                                    <span className="text-xs font-medium text-stone-500 dark:text-zinc-400">
+                                    <span className="text-xs font-medium text-stone-600 dark:text-zinc-300">
                                         {profile.role} &middot; {profile.location}
                                     </span>
                                 </div>
@@ -111,6 +111,7 @@ export default function Home({ profile, internship, featuredProjects, recentPost
                                     height={640}
                                     loading="eager"
                                     decoding="async"
+                                    fetchPriority="high"
                                     className="absolute inset-0 size-full object-cover"
                                 />
                                 <div
@@ -127,20 +128,20 @@ export default function Home({ profile, internship, featuredProjects, recentPost
 
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="flex flex-col justify-between rounded-[1.5rem] bg-teal-700 p-5 text-white dark:bg-teal-500 dark:text-zinc-950">
-                                    <p className="text-xs font-semibold tracking-[0.15em] uppercase opacity-70">
+                                    <p className="text-xs font-semibold tracking-[0.15em] text-teal-50 uppercase dark:text-zinc-950">
                                         Keahlian
                                     </p>
                                     <p className="mt-6 text-4xl font-semibold tracking-tight">
                                         {profile.skills.length}
                                     </p>
-                                    <p className="mt-1 text-xs opacity-75">sedang diasah</p>
+                                    <p className="mt-1 text-xs text-teal-50 dark:text-zinc-950">sedang diasah</p>
                                 </div>
                                 <div className="flex flex-col justify-between rounded-[1.5rem] bg-amber-300 p-5 text-stone-950">
-                                    <p className="text-xs font-semibold tracking-[0.15em] uppercase opacity-60">
+                                    <p className="text-xs font-semibold tracking-[0.15em] text-stone-900 uppercase">
                                         Magang
                                     </p>
                                     <p className="mt-6 text-4xl font-semibold tracking-tight">{internshipDays}</p>
-                                    <p className="mt-1 text-xs opacity-70">{internshipLabel} di Cobden</p>
+                                    <p className="mt-1 text-xs text-stone-900">{internshipLabel} di Cobden</p>
                                 </div>
                             </div>
                         </div>
@@ -152,7 +153,7 @@ export default function Home({ profile, internship, featuredProjects, recentPost
                     className="rounded-2xl border border-stone-200/80 bg-white px-5 py-3.5 dark:border-zinc-800 dark:bg-zinc-900"
                 >
                     <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
-                        <span className="text-[11px] font-semibold tracking-[0.2em] text-stone-500 uppercase dark:text-zinc-500">
+                        <span className="text-[11px] font-semibold tracking-[0.2em] text-stone-600 uppercase dark:text-zinc-400">
                             Sedang dipelajari
                         </span>
                         {profile.interests.map((interest, index) => (
@@ -234,14 +235,14 @@ export default function Home({ profile, internship, featuredProjects, recentPost
 
                     <div className="relative grid gap-6 sm:grid-cols-[1.5fr_auto] sm:items-end">
                         <div>
-                            <p className="text-[11px] font-semibold tracking-[0.2em] text-teal-100/80 uppercase">
+                            <p className="text-[11px] font-semibold tracking-[0.2em] text-teal-100 uppercase">
                                 Kolaborasi
                             </p>
                             <h2 className="mt-3 max-w-xl text-3xl font-semibold tracking-tight sm:text-4xl">
                                 Punya ide atau proyek bareng?{' '}
                                 <span className="font-serif font-normal italic">Ayo ngobrol.</span>
                             </h2>
-                            <p className="mt-3 max-w-xl text-sm leading-relaxed text-teal-50/80">
+                            <p className="mt-3 max-w-xl text-sm leading-relaxed text-teal-50">
                                 Saya terbuka untuk tugas kelompok, presentasi, desain materi, atau sekadar bertukar ide
                                 belajar.
                             </p>

@@ -1,4 +1,4 @@
-use laravel::db::seeder;
+use laravel::db::{self, seeder};
 use laravel::model::create;
 use laravel::time::{Dates, ToSpan};
 
@@ -52,7 +52,7 @@ pub async fn posts() -> laravel::Result<()> {
             Post::slug.eq(slug),
             create!(Post {
                 title,
-                topic,
+                topics: db::Json(vec![topic.to_string()]),
                 reading_minutes,
                 published_at: Some(published_at.timestamp()),
                 excerpt,
