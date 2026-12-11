@@ -597,7 +597,7 @@ async fn load_folder(account: &MailAccount, target: MailFolder) -> laravel::Resu
     let mut last_error = None;
 
     for candidate in target.candidates() {
-        match client.folder(*candidate).await {
+        match client.folder(candidate).await {
             Ok(folder) => {
                 let mut overviews = folder.overview("1:*").await?;
                 overviews.sort_by_key(|message| std::cmp::Reverse(message.date));
@@ -636,7 +636,7 @@ async fn open_message_in_folder(
     let mut last_error = None;
 
     for candidate in target.candidates() {
-        match client.folder(*candidate).await {
+        match client.folder(candidate).await {
             Ok(folder) => {
                 let message = folder.query().get_message_by_uid(uid).await?;
                 return Ok((*candidate, message));
@@ -646,7 +646,7 @@ async fn open_message_in_folder(
     }
 
     Err(last_error
-        .unwrap_or_else(|| laravel_imap_client::Error::NotRegistered)
+        .unwrap_or(laravel_imap_client::Error::NotRegistered)
         .into())
 }
 
