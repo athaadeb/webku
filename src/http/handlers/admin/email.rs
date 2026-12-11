@@ -645,9 +645,7 @@ async fn open_message_in_folder(
         }
     }
 
-    Err(last_error
-        .unwrap_or(laravel_imap_client::Error::NotRegistered)
-        .into())
+    Err(last_error.unwrap_or(laravel_imap_client::Error::NotRegistered).into())
 }
 
 async fn load_message(account: &MailAccount, target: MailFolder, uid: u32) -> laravel::Result<MailMessage> {
