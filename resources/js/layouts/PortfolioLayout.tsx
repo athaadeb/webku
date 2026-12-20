@@ -1,4 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
+
+import { topicSlug } from '@/lib/format';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 
 import { ThemeToggle } from '@/components/ThemeToggle';
@@ -91,7 +93,7 @@ function normalizeTopics(raw: unknown): NavTopic[] {
     const items = asArray<unknown>(raw);
     if (items.length === 0) return [];
     if (typeof items[0] === 'string') {
-        return (items as string[]).map((name) => ({ name, count: 0, href: `/blog?topik=${encodeURIComponent(name)}` }));
+        return (items as string[]).map((name) => ({ name, count: 0, href: `/blog/topik/${topicSlug(name)}` }));
     }
     return items
         .map((item) => {
@@ -100,7 +102,7 @@ function normalizeTopics(raw: unknown): NavTopic[] {
             return {
                 name,
                 count: asNumber(o.count),
-                href: asString(o.href, `/blog?topik=${encodeURIComponent(name)}`),
+                href: asString(o.href, `/blog/topik/${topicSlug(name)}`),
             };
         })
         .filter((t) => t.name);

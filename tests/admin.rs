@@ -246,6 +246,32 @@ async fn admin_can_manage_projects(app: Application) -> laravel::Result<()> {
     )
     .await;
 
+    app.put(format!("/admin/proyek/{}", project.slug))
+        .acting_as(&user)
+        .json(json!({
+            "title": "Poster Literasi Digital (Revisi)",
+            "slug": "poster-literasi-digital",
+            "category": "Desain",
+            "summary": "Poster edukasi literasi digital versi revisi.",
+            "description": "Poster dibuat dengan Canva dan dipakai saat presentasi kelas.",
+            "role": "Desainer & Penyunting",
+            "tools": "Canva, Presentasi, Kerja Tim",
+            "project_url": "",
+            "is_featured": true,
+            "sort_order": 2,
+        }))
+        .await
+        .assert_redirect_to("/admin/proyek");
+
+    app.assert_database_has(
+        "projects",
+        json!({
+            "slug": "poster-literasi-digital",
+            "is_featured": true,
+        }),
+    )
+    .await;
+
     app.delete(format!("/admin/proyek/{}", project.slug))
         .acting_as(&user)
         .await

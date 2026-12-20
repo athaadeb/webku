@@ -6,7 +6,7 @@ use crate::models::User;
 #[laravel::input]
 #[validate(authenticated)]
 pub struct ThemeForm {
-    #[validate(one_of("clean", "dark", "acid").message("Tema tidak dikenal."))]
+    #[validate(one_of(["clean", "dark", "acid"]).message("Tema tidak dikenal."))]
     pub theme: String,
 }
 

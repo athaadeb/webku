@@ -2,7 +2,7 @@ import { Link } from '@inertiajs/react';
 
 import { CopyLinkButton } from '@/components/CopyLinkButton';
 import { PortfolioLayout } from '@/layouts/PortfolioLayout';
-import { formatDate } from '@/lib/format';
+import { formatDate, topicSlug } from '@/lib/format';
 import { Markdown } from '@/lib/markdown';
 import type { Post, Profile } from '@/types/portfolio';
 
@@ -37,12 +37,13 @@ export default function BlogShow({ post, relatedPosts, profile }: BlogShowProps)
                         <div className="relative space-y-5">
                             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-stone-500 dark:text-zinc-400">
                                 {post.topics.map((topic) => (
-                                    <span
+                                    <Link
                                         key={topic}
-                                        className="rounded-full bg-teal-700/10 px-2.5 py-0.5 font-semibold text-teal-800 dark:bg-teal-400/15 dark:text-teal-300"
+                                        href={`/blog/topik/${topicSlug(topic)}`}
+                                        className="rounded-full bg-teal-700/10 px-2.5 py-0.5 font-semibold text-teal-800 transition hover:bg-teal-700/20 dark:bg-teal-400/15 dark:text-teal-300 dark:hover:bg-teal-400/25"
                                     >
                                         {topic}
-                                    </span>
+                                    </Link>
                                 ))}
                                 <time dateTime={post.published_at ?? undefined}>{formatDate(post.published_at)}</time>
                                 <span aria-hidden="true">&middot;</span>

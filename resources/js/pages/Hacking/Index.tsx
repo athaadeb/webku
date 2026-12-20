@@ -57,8 +57,8 @@ export default function HackingIndex({ user, levels, next_level, completed_ids, 
                                 Hacking Challenge
                             </h1>
                             <p className="max-w-2xl text-sm text-stone-600 dark:text-zinc-400">
-                                Latih perintah dasar Linux, manajemen file, pipe, dan shell scripting melalui 20 level
-                                tantangan interaktif.
+                                Latih perintah Linux, scripting, crypto, forensik, dan web security lewat tantangan
+                                interaktif bertahap. Beberapa level punya lab terpisah yang bisa dibuka di tab baru.
                             </p>
                         </div>
 

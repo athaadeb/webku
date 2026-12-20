@@ -26,11 +26,13 @@ async fn sitemap_xml_includes_public_pages_projects_and_published_posts_only(app
 
     let published_post = create!(Post::factory() {
         slug: "catatan-belajar-python",
+        topics: laravel::db::Json(vec!["Python Dasar".to_string()]),
     })
     .await?;
 
     let draft_post = create!(Post::factory().draft() {
         slug: "draft-rahasia",
+        topics: laravel::db::Json(vec!["Topik Rahasia".to_string()]),
     })
     .await?;
 
@@ -46,10 +48,12 @@ async fn sitemap_xml_includes_public_pages_projects_and_published_posts_only(app
         .assert_see("/magang</loc>")
         .assert_see("/proyek</loc>")
         .assert_see("/blog</loc>")
+        .assert_see("/blog/topik/python-dasar</loc>")
         .assert_see("/kontak</loc>")
         .assert_see(&project_loc)
         .assert_see(&post_loc)
         .assert_dont_see(&draft_post.slug)
+        .assert_dont_see("topik-rahasia")
         .assert_dont_see("/admin");
 
     Ok(())

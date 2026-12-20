@@ -34,6 +34,7 @@ struct ChallengeView {
     starter_code: Option<&'static str>,
     artifact: Option<&'static str>,
     sample_output: &'static str,
+    lab_url: Option<String>,
 }
 
 impl ChallengeView {
@@ -61,6 +62,7 @@ impl ChallengeView {
             starter_code: level_starter_code(ch.level),
             artifact: level_artifact(ch.level),
             sample_output: level_sample_output(ch.level),
+            lab_url: level_lab_url(ch.level, ch.id),
         }
     }
 }
@@ -121,6 +123,7 @@ pub async fn show_challenge(
         laravel::abort!(403);
     }
 
+    let current_level = user.hacking_level.unwrap_or(0);
     let is_completed = HackingSession::query()
         .filter(HackingSession::user_id.eq(Some(user.id as i64)))
         .filter(HackingSession::challenge_id.eq(model.id))
@@ -128,6 +131,9 @@ pub async fn show_challenge(
         .first()
         .await?
         .is_some();
+    if model.level > current_level + 1 && !is_completed {
+        laravel::abort!(403);
+    }
 
     let next_challenge = HackingChallenge::query()
         .filter(HackingChallenge::is_locked.eq(false))
@@ -158,6 +164,18 @@ pub async fn submit_challenge(
         laravel::abort!(403);
     }
 
+    let current_level = user.hacking_level.unwrap_or(0);
+    let already_completed = HackingSession::query()
+        .filter(HackingSession::user_id.eq(Some(user.id as i64)))
+        .filter(HackingSession::challenge_id.eq(challenge.id))
+        .filter(HackingSession::is_completed.eq(true))
+        .first()
+        .await?
+        .is_some();
+    if challenge.level > current_level + 1 && !already_completed {
+        laravel::abort!(403);
+    }
+
     if !validate_level_answer(challenge.level, &form.answer) {
         let mut errors = laravel::validation::InvalidInput::new();
         errors.add(
@@ -166,14 +184,6 @@ pub async fn submit_challenge(
         );
         return Err(errors.into());
     }
-
-    let already_completed = HackingSession::query()
-        .filter(HackingSession::user_id.eq(Some(user.id as i64)))
-        .filter(HackingSession::challenge_id.eq(challenge.id))
-        .filter(HackingSession::is_completed.eq(true))
-        .first()
-        .await?
-        .is_some();
 
     if !already_completed {
         create!(HackingSession {
@@ -204,6 +214,13 @@ pub async fn submit_challenge(
     };
 
     Ok(Redirect::to(format!("/hacking/challenge/{}", challenge.id)).with("status", message))
+}
+
+fn level_lab_url(level: i64, id: i64) -> Option<String> {
+    match level {
+        31 | 32 | 34 => Some(format!("/hacking/challenge/{id}/lab")),
+        _ => None,
+    }
 }
 
 fn validate_level_answer(level: i64, raw: &str) -> bool {

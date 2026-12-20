@@ -10,7 +10,7 @@ use crate::models::SocialLink;
 pub struct SocialLinkForm {
     #[validate(
         required.message("Platform wajib dipilih."),
-        one_of(
+        one_of([
             "instagram",
             "x",
             "github",
@@ -21,7 +21,7 @@ pub struct SocialLinkForm {
             "email",
             "website",
             "other"
-        )
+        ])
         .message("Platform tidak dikenal.")
     )]
     pub platform: String,

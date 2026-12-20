@@ -1,9 +1,12 @@
+use std::collections::BTreeMap;
 use std::fmt::Write;
 
 use laravel::prelude::*;
+use laravel::time::Timestamp;
 
 use crate::http::handlers::{about, contact, home, internship, posts, projects};
 use crate::models::{Post, Project};
+use crate::support::topic_slug;
 
 pub async fn show() -> laravel::Result<Response> {
     let projects = Project::query()
@@ -40,9 +43,32 @@ pub async fn show() -> laravel::Result<Response> {
         append_url(&mut xml, &loc, Some(&lastmod));
     }
 
+    let mut topic_lastmod: BTreeMap<String, Timestamp> = BTreeMap::new();
+
     for post in &posts {
         let loc = route!(posts::show, post)?;
         let lastmod = post.updated_at.format("%Y-%m-%dT%H:%M:%SZ");
+        append_url(&mut xml, &loc, Some(&lastmod));
+
+        for topic in &post.topics.0 {
+            let slug = topic_slug(topic);
+            if slug.is_empty() {
+                continue;
+            }
+            topic_lastmod
+                .entry(slug)
+                .and_modify(|current| {
+                    if post.updated_at > *current {
+                        *current = post.updated_at;
+                    }
+                })
+                .or_insert(post.updated_at);
+        }
+    }
+
+    for (slug, updated_at) in &topic_lastmod {
+        let loc = route!(posts::topic, slug.as_str())?;
+        let lastmod = updated_at.format("%Y-%m-%dT%H:%M:%SZ");
         append_url(&mut xml, &loc, Some(&lastmod));
     }
 

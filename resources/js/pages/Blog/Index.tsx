@@ -1,19 +1,27 @@
+import { Link } from '@inertiajs/react';
 import { useEffect, useMemo, useState } from 'react';
 
 import { PostCard } from '@/components/PostCard';
 import { PortfolioLayout } from '@/layouts/PortfolioLayout';
+import { topicSlug } from '@/lib/format';
 import type { Post } from '@/types/portfolio';
 
 interface BlogIndexProps {
     posts: Post[];
+    activeTopic?: string | null;
 }
 
-export default function BlogIndex({ posts }: BlogIndexProps) {
-    const [selectedTopic, setSelectedTopic] = useState<string>('Semua');
+export default function BlogIndex({ posts, activeTopic = null }: BlogIndexProps) {
+    const [selectedTopic, setSelectedTopic] = useState<string>(activeTopic ?? 'Semua');
 
     const topics = useMemo(() => ['Semua', ...Array.from(new Set(posts.flatMap((post) => post.topics)))], [posts]);
 
     useEffect(() => {
+        if (activeTopic) {
+            setSelectedTopic(activeTopic);
+            return;
+        }
+
         const params = new URLSearchParams(window.location.search);
         const fromQuery = params.get('topik');
         if (fromQuery && topics.includes(fromQuery)) {
@@ -21,55 +29,45 @@ export default function BlogIndex({ posts }: BlogIndexProps) {
         } else {
             setSelectedTopic('Semua');
         }
-    }, [topics]);
+    }, [activeTopic, topics]);
 
     const filteredPosts = useMemo(
         () => (selectedTopic === 'Semua' ? posts : posts.filter((post) => post.topics.includes(selectedTopic))),
         [posts, selectedTopic],
     );
 
-    function selectTopic(topic: string) {
-        setSelectedTopic(topic);
-        const url = new URL(window.location.href);
-        if (topic === 'Semua') {
-            url.searchParams.delete('topik');
-        } else {
-            url.searchParams.set('topik', topic);
-        }
-        window.history.replaceState({}, '', url.toString());
-    }
-
     return (
         <PortfolioLayout>
             <div className="space-y-8">
                 <header className="space-y-3">
                     <p className="text-xs font-semibold tracking-wider text-teal-700 uppercase dark:text-teal-400">
-                        Blog
+                        {activeTopic ? `Blog · Topik ${activeTopic}` : 'Blog'}
                     </p>
                     <h1 className="text-3xl font-semibold tracking-tight text-stone-900 sm:text-4xl dark:text-zinc-100">
-                        Catatan &amp; Refleksi Belajar
+                        {activeTopic ? `Topik: ${activeTopic}` : 'Catatan & Refleksi Belajar'}
                     </h1>
                     <p className="max-w-2xl text-base leading-relaxed text-stone-600 dark:text-zinc-400">
-                        Tulisan singkat mengenai pengalaman belajar Python, desain slide dengan Canva, presentasi kelas,
-                        kerja tim, dan latihan bahasa Inggris.
+                        {activeTopic
+                            ? `Kumpulan tulisan dan catatan belajar seputar ${activeTopic}.`
+                            : 'Tulisan singkat mengenai pengalaman belajar Python, desain slide dengan Canva, presentasi kelas, kerja tim, dan latihan bahasa Inggris.'}
                     </p>
                 </header>
 
                 {topics.length > 1 && (
-                    <div role="group" aria-label="Filter topik tulisan" className="flex flex-wrap gap-2">
+                    <nav aria-label="Filter topik tulisan" className="flex flex-wrap gap-2">
                         {topics.map((topic) => {
                             const active = selectedTopic === topic;
                             const count =
                                 topic === 'Semua'
                                     ? posts.length
                                     : posts.filter((post) => post.topics.includes(topic)).length;
+                            const href = topic === 'Semua' ? '/blog' : `/blog/topik/${topicSlug(topic)}`;
 
                             return (
-                                <button
+                                <Link
                                     key={topic}
-                                    type="button"
-                                    aria-pressed={active}
-                                    onClick={() => selectTopic(topic)}
+                                    href={href}
+                                    aria-current={active ? 'page' : undefined}
                                     className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
                                         active
                                             ? 'bg-teal-700 text-white dark:bg-teal-400 dark:text-zinc-950'
@@ -82,10 +80,10 @@ export default function BlogIndex({ posts }: BlogIndexProps) {
                                     >
                                         {count}
                                     </span>
-                                </button>
+                                </Link>
                             );
                         })}
-                    </div>
+                    </nav>
                 )}
 
                 {filteredPosts.length > 0 ? (

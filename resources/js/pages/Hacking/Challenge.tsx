@@ -18,6 +18,7 @@ interface ChallengeDetail {
     starter_code: string | null;
     artifact: string | null;
     sample_output: string;
+    lab_url: string | null;
 }
 
 interface HackingChallengeProps {
@@ -534,9 +535,34 @@ export default function HackingChallengePage({ challenge, is_completed, next_cha
                     </div>
                 )}
 
+                {challenge.lab_url && (
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-teal-700/25 bg-teal-700/5 px-5 py-4 dark:border-teal-400/20 dark:bg-teal-400/10">
+                        <div>
+                            <p className="text-sm font-semibold text-stone-900 dark:text-zinc-100">
+                                Lab interaktif (tab baru)
+                            </p>
+                            <p className="text-xs text-stone-600 dark:text-zinc-400">
+                                Buka target simulasi di tab baru agar bisa inspect source / coba payload seperti
+                                challenge beneran. Tidak ada file yang disimpan di server.
+                            </p>
+                        </div>
+                        <a
+                            href={challenge.lab_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center rounded-xl bg-teal-700 px-4 py-2 text-xs font-semibold text-white transition hover:bg-teal-800 dark:bg-teal-400 dark:text-zinc-950 dark:hover:bg-teal-300"
+                        >
+                            Buka Lab &#8599;
+                        </a>
+                    </div>
+                )}
                 {/* MODE 5A: MINI BROWSER (Level 31) */}
                 {challenge.ui_mode === 'web_browser' && (
                     <div className="space-y-4">
+                        <p className="text-xs text-stone-600 dark:text-zinc-400">
+                            Simulasi inline di bawah ini sama dengan lab. Gunakan tombol &quot;Buka Lab&quot; di atas
+                            kalau mau pengalaman tab baru / View Source.
+                        </p>
                         <div className="overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
                             <div className="flex flex-wrap items-center gap-2 border-b border-stone-200/80 bg-stone-100 px-4 py-2.5 dark:border-zinc-800 dark:bg-zinc-950">
                                 <span className="text-xs font-medium text-stone-500 dark:text-zinc-400">
@@ -591,6 +617,10 @@ export default function HackingChallengePage({ challenge, is_completed, next_cha
                 {/* MODE 5B: HTML LOGIN PASSWORD (Level 32) */}
                 {challenge.ui_mode === 'web_login' && (
                     <div className="space-y-4">
+                        <p className="text-xs text-stone-600 dark:text-zinc-400">
+                            Simulasi inline di bawah ini sama dengan lab. Gunakan tombol &quot;Buka Lab&quot; di atas
+                            untuk versi tab baru (bisa View Page Source).
+                        </p>
                         <div className="rounded-2xl border border-stone-200/80 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
                             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200/80 pb-4 dark:border-zinc-800">
                                 <div>
@@ -694,6 +724,10 @@ export default function HackingChallengePage({ challenge, is_completed, next_cha
                 {/* MODE 5D: IDOR API EXPLORER (Level 34) */}
                 {challenge.ui_mode === 'web_api' && (
                     <div className="space-y-4">
+                        <p className="text-xs text-stone-600 dark:text-zinc-400">
+                            Simulasi inline di bawah ini sama dengan lab. Gunakan tombol &quot;Buka Lab&quot; di atas
+                            untuk versi tab baru.
+                        </p>
                         <div className="overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
                             <div className="flex flex-wrap items-center gap-2 border-b border-stone-200/80 bg-stone-100 px-4 py-2.5 dark:border-zinc-800 dark:bg-zinc-950">
                                 <span className="rounded bg-teal-700/15 px-2 py-0.5 font-mono text-xs font-semibold text-teal-800 dark:text-teal-300">

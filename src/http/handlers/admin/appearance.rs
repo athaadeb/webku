@@ -13,7 +13,7 @@ use crate::support::Profile;
 pub struct ThemeForm {
     #[validate(
         required.message("Tema wajib dipilih."),
-        one_of("clean", "dark", "acid").message("Tema tidak dikenal.")
+        one_of(["clean", "dark", "acid"]).message("Tema tidak dikenal.")
     )]
     pub theme: String,
 }

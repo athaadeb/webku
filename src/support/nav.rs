@@ -339,11 +339,32 @@ fn collect_topics(posts: &[Post]) -> Vec<NavTopic> {
     names
         .into_iter()
         .map(|name| NavTopic {
-            href: format!("/blog?topik={}", url_encode(&name)),
+            href: format!("/blog/topik/{}", topic_slug(&name)),
             count: counts[&name],
             name,
         })
         .collect()
+}
+
+pub fn topic_slug(input: &str) -> String {
+    let mut slug = String::with_capacity(input.len());
+    let mut prev_dash = false;
+
+    for ch in input.trim().chars() {
+        if ch.is_ascii_alphanumeric() {
+            slug.push(ch.to_ascii_lowercase());
+            prev_dash = false;
+        } else if !prev_dash && !slug.is_empty() {
+            slug.push('-');
+            prev_dash = true;
+        }
+    }
+
+    if slug.ends_with('-') {
+        slug.pop();
+    }
+
+    slug
 }
 
 fn url_encode(input: &str) -> String {

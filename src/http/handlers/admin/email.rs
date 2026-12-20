@@ -36,7 +36,7 @@ pub struct MailAccountForm {
     pub imap_port: i64,
     #[validate(
         required.message("Enkripsi IMAP wajib dipilih."),
-        one_of("ssl", "starttls", "none").message("Enkripsi IMAP harus ssl, starttls, atau none.")
+        one_of(["ssl", "starttls", "none"]).message("Enkripsi IMAP harus ssl, starttls, atau none.")
     )]
     pub imap_encryption: String,
     #[validate(
@@ -59,7 +59,7 @@ pub struct MailAccountForm {
     pub smtp_port: i64,
     #[validate(
         required.message("Enkripsi SMTP wajib dipilih."),
-        one_of("ssl", "starttls", "none").message("Enkripsi SMTP harus ssl, starttls, atau none.")
+        one_of(["ssl", "starttls", "none"]).message("Enkripsi SMTP harus ssl, starttls, atau none.")
     )]
     pub smtp_encryption: String,
     #[validate(

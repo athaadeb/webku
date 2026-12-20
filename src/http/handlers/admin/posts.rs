@@ -45,7 +45,7 @@ pub struct PostForm {
     #[fill(skip)]
     #[validate(
         required.message("Status wajib diisi."),
-        one_of("draft", "published").message("Status harus draft atau published.")
+        one_of(["draft", "published"]).message("Status harus draft atau published.")
     )]
     pub status: String,
 }

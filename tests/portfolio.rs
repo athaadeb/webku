@@ -119,12 +119,14 @@ async fn blog_shows_only_published_posts_and_hides_drafts_and_missing_slugs(app:
     let published = create!(Post::factory() {
         title: "Tips Presentasi Canva",
         slug: "tips-presentasi-canva",
+        topics: laravel::db::Json(vec!["Desain Canva".to_string()]),
     })
     .await?;
 
     let draft = create!(Post::factory().draft() {
         title: "Catatan Internal",
         slug: "catatan-internal",
+        topics: laravel::db::Json(vec!["Topik Draft".to_string()]),
     })
     .await?;
 
@@ -135,6 +137,17 @@ async fn blog_shows_only_published_posts_and_hides_drafts_and_missing_slugs(app:
         .component("Blog/Index")
         .has_count("posts", 1)
         .first("posts", |post| post.equals("slug", "tips-presentasi-canva").etc());
+
+    app.get("/blog/topik/desain-canva")
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("Blog/Index")
+        .equals("activeTopic", "Desain Canva")
+        .has_count("posts", 1);
+
+    app.get("/blog/topik/topik-draft").await.assert_not_found();
+    app.get("/blog/topik/tidak-ada").await.assert_not_found();
 
     app.get(format!("/blog/{}", published.slug))
         .await

@@ -17,6 +17,7 @@ pub fn routes(route: &mut Router) {
     route.get("/proyek", projects::index);
     route.get("/proyek/{project}", projects::show);
     route.get("/blog", posts::index);
+    route.get("/blog/topik/{topic}", posts::topic);
     route.get("/blog/{post}", posts::show);
     route.get("/kontak", contact::create);
     route
@@ -51,7 +52,10 @@ pub fn routes(route: &mut Router) {
             route.get("/dasbor", member_dashboard::show);
             route.get("/hacking", hacking::index::show);
             route.get("/hacking/challenge/{id}", hacking::index::show_challenge);
-            route.post("/hacking/challenge/{id}/submit", hacking::index::submit_challenge);
+            route.get("/hacking/challenge/{id}/lab", hacking::lab::show);
+            route
+                .post("/hacking/challenge/{id}/submit", hacking::index::submit_challenge)
+                .middleware(Throttle::per_minute(30).bucket("hacking-submit"));
         });
 
     route.fallback(async || laravel::abort(404));

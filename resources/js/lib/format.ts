@@ -15,3 +15,11 @@ export function formatDate(iso: string | null): string {
         timeZone: 'Asia/Jakarta',
     }).format(parsed);
 }
+
+export function topicSlug(input: string): string {
+    return input
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+}
