@@ -86,13 +86,12 @@ pub async fn update(Valid(form): Valid<HomepageForm>) -> laravel::Result<Redirec
         || portrait.contains('\\')
         || portrait.contains('?')
         || portrait.contains('#')
+        || portrait.contains('%')
+        || ![".svg", ".png", ".jpg", ".jpeg", ".webp", ".avif"]
+            .iter()
+            .any(|extension| portrait.to_ascii_lowercase().ends_with(extension))
     {
-        invalid!(portrait => "Foto profil harus menggunakan path aset lokal yang aman.");
-    }
-
-    let relative_path = portrait.trim_start_matches('/');
-    if !std::path::Path::new("public").join(relative_path).is_file() {
-        invalid!(portrait => "Foto profil tidak ditemukan di folder public/images.");
+        invalid!(portrait => "Foto profil harus menggunakan path aset gambar lokal yang aman.");
     }
 
     let bio = db::Json(form.bio);
