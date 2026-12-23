@@ -80,6 +80,7 @@ export interface NavTopic {
 }
 
 export interface NavData {
+    currentYear?: number;
     profile: NavProfile;
     internship: NavInternship;
     education: NavEducationItem[];

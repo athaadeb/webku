@@ -3,9 +3,10 @@ use laravel::head::{self, Head};
 use laravel::inertia::{self, Page, props};
 use laravel::model::{create, update};
 use laravel::prelude::*;
+use laravel::validation::invalid;
 
 use crate::models::SiteProfile;
-use crate::support::{Profile, Skill};
+use crate::support::{NavData, Profile, Skill};
 
 #[laravel::input]
 pub struct SkillForm {
@@ -79,6 +80,21 @@ pub async fn edit() -> laravel::Result<Page> {
 }
 
 pub async fn update(Valid(form): Valid<HomepageForm>) -> laravel::Result<Redirect> {
+    let portrait = form.portrait.trim();
+    if !portrait.starts_with("/images/")
+        || portrait.contains("..")
+        || portrait.contains('\\')
+        || portrait.contains('?')
+        || portrait.contains('#')
+    {
+        invalid!(portrait => "Foto profil harus menggunakan path aset lokal yang aman.");
+    }
+
+    let relative_path = portrait.trim_start_matches('/');
+    if !std::path::Path::new("public").join(relative_path).is_file() {
+        invalid!(portrait => "Foto profil tidak ditemukan di folder public/images.");
+    }
+
     let bio = db::Json(form.bio);
     let interests = db::Json(form.interests);
     let skills = db::Json(
@@ -122,6 +138,8 @@ pub async fn update(Valid(form): Valid<HomepageForm>) -> laravel::Result<Redirec
             .await?;
         }
     }
+
+    NavData::invalidate().await?;
 
     Ok(Redirect::to("/admin/beranda").with("status", "Konten beranda berhasil disimpan."))
 }

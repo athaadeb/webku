@@ -7,6 +7,7 @@ use laravel::time::Timestamp;
 use laravel::validation::invalid;
 
 use crate::models::Post;
+use crate::support::NavData;
 
 #[laravel::input(fills = Post)]
 #[validate(authenticated)]
@@ -88,6 +89,8 @@ pub async fn store(Valid(form): Valid<PostForm>) -> laravel::Result<Redirect> {
     })
     .await?;
 
+    NavData::invalidate().await?;
+
     Ok(Redirect::to("/admin/blog").with("status", "Tulisan berhasil ditambahkan."))
 }
 
@@ -112,6 +115,8 @@ pub async fn update(mut post: Post, Valid(form): Valid<PostForm>) -> laravel::Re
     })
     .await?;
 
+    NavData::invalidate().await?;
+
     Ok(Redirect::to("/admin/blog").with("status", "Tulisan berhasil diperbarui."))
 }
 
@@ -119,6 +124,8 @@ pub async fn destroy(post: Post) -> laravel::Result<Redirect> {
     let title = post.title.clone();
 
     post.delete().await?;
+
+    NavData::invalidate().await?;
 
     Ok(Redirect::to("/admin/blog").with("status", format!("Tulisan \"{title}\" dihapus.")))
 }

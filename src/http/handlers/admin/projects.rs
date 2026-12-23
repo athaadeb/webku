@@ -6,6 +6,7 @@ use laravel::prelude::*;
 use laravel::validation::invalid;
 
 use crate::models::Project;
+use crate::support::NavData;
 
 #[laravel::input(fills = Project)]
 #[validate(authenticated)]
@@ -82,6 +83,8 @@ pub async fn store(Valid(form): Valid<ProjectForm>) -> laravel::Result<Redirect>
     })
     .await?;
 
+    NavData::invalidate().await?;
+
     Ok(Redirect::to("/admin/proyek").with("status", "Proyek berhasil ditambahkan."))
 }
 
@@ -104,6 +107,8 @@ pub async fn update(mut project: Project, Valid(form): Valid<ProjectForm>) -> la
     })
     .await?;
 
+    NavData::invalidate().await?;
+
     Ok(Redirect::to("/admin/proyek").with("status", "Proyek berhasil diperbarui."))
 }
 
@@ -111,6 +116,8 @@ pub async fn destroy(project: Project) -> laravel::Result<Redirect> {
     let title = project.title.clone();
 
     project.delete().await?;
+
+    NavData::invalidate().await?;
 
     Ok(Redirect::to("/admin/proyek").with("status", format!("Proyek \"{title}\" dihapus.")))
 }

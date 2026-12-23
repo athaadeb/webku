@@ -1,4 +1,3 @@
-use laravel::cache;
 use laravel::db;
 use laravel::head::{self, Head};
 use laravel::inertia::{self, Page, props};
@@ -6,7 +5,7 @@ use laravel::model::{create, update};
 use laravel::prelude::*;
 
 use crate::models::SiteProfile;
-use crate::support::Profile;
+use crate::support::{NavData, Profile};
 
 #[laravel::input]
 #[validate(authenticated)]
@@ -54,7 +53,7 @@ pub async fn update(Valid(form): Valid<ThemeForm>) -> laravel::Result<Redirect> 
         }
     }
 
-    cache::forget("nav:data:v2").await?;
+    NavData::invalidate().await?;
 
     Ok(Redirect::to("/admin/tampilan").with("status", "Tema default berhasil disimpan."))
 }

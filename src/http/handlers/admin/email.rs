@@ -549,6 +549,10 @@ async fn download_in_folder(target: MailFolder, uid: u32, part: usize, inline: b
 }
 
 pub async fn send(Valid(form): Valid<ComposeMailForm>) -> laravel::Result<Redirect> {
+    if form.attachments.len() > 5 {
+        laravel::validation::invalid!(attachments => "Maksimal 5 lampiran dapat dikirim dalam satu email.");
+    }
+
     let Some(account) = MailAccount::query().first().await? else {
         return Ok(Redirect::to("/admin/email/pengaturan").with("status", "Isi kredensial email terlebih dahulu."));
     };
@@ -564,8 +568,13 @@ pub async fn send(Valid(form): Valid<ComposeMailForm>) -> laravel::Result<Redire
     };
 
     let mut uploads = Vec::with_capacity(form.attachments.len());
+    let mut total_attachment_bytes = 0usize;
     for file in &form.attachments {
         let bytes = file.bytes().await?;
+        total_attachment_bytes = total_attachment_bytes.saturating_add(bytes.len());
+        if total_attachment_bytes > 25 * 1024 * 1024 {
+            laravel::validation::invalid!(attachments => "Total ukuran lampiran maksimal 25 MB.");
+        }
         let filename = file.client_name().trim();
         let filename = if filename.is_empty() {
             "lampiran".to_string()

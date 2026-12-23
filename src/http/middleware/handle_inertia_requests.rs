@@ -11,11 +11,17 @@ impl inertia::Middleware for HandleInertiaRequests {
         let user: Option<User> = request.user().await?;
         let nav = NavData::load().await?;
 
+        let current_year = match laravel::now().in_tz("Asia/Jakarta") {
+            Ok(zoned) => zoned.year(),
+            Err(_) => 2026,
+        };
+
         Ok(props! {
             name => laravel::config().app.name.clone(),
             status => request.session().ok().and_then(|session| session.get::<String>("status")),
             auth => props! { user },
             nav,
+            currentYear => current_year,
         })
     }
 

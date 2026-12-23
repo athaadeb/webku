@@ -4,6 +4,7 @@ use laravel::model::{create, update};
 use laravel::prelude::*;
 
 use crate::models::SocialLink;
+use crate::support::NavData;
 
 #[laravel::input]
 #[validate(authenticated)]
@@ -72,6 +73,8 @@ pub async fn store(Valid(form): Valid<SocialLinkForm>) -> laravel::Result<Redire
     })
     .await?;
 
+    NavData::invalidate().await?;
+
     Ok(Redirect::to("/admin/sosial").with("status", "Tautan sosial berhasil ditambahkan."))
 }
 
@@ -94,6 +97,8 @@ pub async fn update(mut link: SocialLink, Valid(form): Valid<SocialLinkForm>) ->
     })
     .await?;
 
+    NavData::invalidate().await?;
+
     Ok(Redirect::to("/admin/sosial").with("status", "Tautan sosial berhasil diperbarui."))
 }
 
@@ -101,6 +106,8 @@ pub async fn destroy(link: SocialLink) -> laravel::Result<Redirect> {
     let label = link.label.clone();
 
     link.delete().await?;
+
+    NavData::invalidate().await?;
 
     Ok(Redirect::to("/admin/sosial").with("status", format!("Tautan \"{label}\" dihapus.")))
 }

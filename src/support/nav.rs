@@ -113,6 +113,13 @@ impl NavData {
         cache::remember("nav:data:v2", 2.minutes(), async || Self::query().await).await
     }
 
+    pub async fn invalidate() -> laravel::Result<()> {
+        match cache::forget("nav:data:v2").await {
+            Ok(_) => Ok(()),
+            Err(error) => Err(error),
+        }
+    }
+
     async fn query() -> laravel::Result<Self> {
         let profile = Profile::load().await?;
         let internship = Internship::cobden();

@@ -20,6 +20,7 @@ import {
 } from '@/components/nav/types';
 
 const FALLBACK_NAV: NavData = {
+    currentYear: 2026,
     profile: {
         name: 'Athaa Debian',
         role: 'Pelajar',
@@ -168,6 +169,7 @@ export function PortfolioLayout({ children }: { children: ReactNode }) {
     const { url, props } = usePage<{
         auth?: { user?: AuthUser | null };
         nav?: NavData;
+        currentYear?: number;
     }>();
 
     const authUser = props.auth?.user ?? null;
@@ -467,7 +469,8 @@ export function PortfolioLayout({ children }: { children: ReactNode }) {
                             AD
                         </span>
                         <span>
-                            &copy; {new Date().getFullYear()} <span className="font-semibold">Athaa</span>{' '}
+                            &copy; {props.currentYear ?? nav.currentYear ?? 2026}{' '}
+                            <span className="font-semibold">Athaa</span>{' '}
                             <span className="font-serif italic">Debian</span> &middot; Portofolio
                         </span>
                     </p>

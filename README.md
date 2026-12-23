@@ -38,13 +38,19 @@ Isi file `.env` dengan konfigurasi database dan email milikmu, lalu jalankan mig
 Untuk menjalankan dalam mode produksi:
 
 ```bash
-npm run build
-cargo run --release
+npm install
+npm run build:ssr
+cargo build --release
+laravel migrate
+laravel db:seed
+./target/release/website-personal
 ```
+
+Untuk menjalankan service SSR terpisah, jalankan `node bootstrap/ssr/app.js`. Pastikan aset production juga telah dibangun dengan `npm run build:ssr`, bukan hanya `npm run build`.
 
 ## Catatan
 
-- Foto di folder `public/images/` tidak disertakan di repositori ini, jadi gambar tidak akan tampil saat dijalankan dari hasil clone.
+- Foto di folder `public/images/` merupakan aset deployment yang perlu disediakan pada server atau lingkungan hasil clone agar gambar tampil.
 - File `.env` berisi data rahasia dan sengaja tidak diunggah.
 - Laravel Rust masih beta, sehingga API-nya bisa berubah sebelum versi 1.0.
 
