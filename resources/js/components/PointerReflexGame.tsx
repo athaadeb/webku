@@ -31,7 +31,6 @@ export function PointerReflexGame() {
     const [bestAim, setBestAim] = useState(0);
 
     // Catch mode state
-    const [paddleX, setPaddleX] = useState(50);
     const [items, setItems] = useState<FallingItem[]>([]);
     const [lives, setLives] = useState(3);
 
@@ -41,11 +40,52 @@ export function PointerReflexGame() {
     const [target, setTarget] = useState<AimTarget>({ id: 1, x: 50, y: 50, size: 52, bonus: false });
 
     const arenaRef = useRef<HTMLDivElement>(null);
+    const paddleRef = useRef<HTMLDivElement>(null);
+    const arenaMetricsRef = useRef({ left: 0, width: 600, height: 320 });
     const paddleXRef = useRef(50);
+    const itemsRef = useRef<FallingItem[]>([]);
     const nextIdRef = useRef(1);
     const scoreRef = useRef(0);
     const livesRef = useRef(3);
     const spawnTickRef = useRef(0);
+
+    function syncArenaMetrics() {
+        const rect = arenaRef.current?.getBoundingClientRect();
+        if (rect && rect.width > 0 && rect.height > 0) {
+            arenaMetricsRef.current = { left: rect.left, width: rect.width, height: rect.height };
+        }
+    }
+
+    function applyPaddleTransform(percent: number) {
+        if (!paddleRef.current) {
+            return;
+        }
+        const { width } = arenaMetricsRef.current;
+        const xPx = (percent / 100) * width;
+        paddleRef.current.style.transform = `translate3d(${xPx}px, 0, 0) translateX(-50%)`;
+    }
+
+    useEffect(() => {
+        const arena = arenaRef.current;
+        if (!arena) {
+            return;
+        }
+
+        syncArenaMetrics();
+        applyPaddleTransform(paddleXRef.current);
+
+        const observer = new ResizeObserver(() => {
+            syncArenaMetrics();
+            applyPaddleTransform(paddleXRef.current);
+        });
+        observer.observe(arena);
+
+        window.addEventListener('resize', syncArenaMetrics);
+        return () => {
+            observer.disconnect();
+            window.removeEventListener('resize', syncArenaMetrics);
+        };
+    }, []);
 
     useEffect(() => {
         try {
@@ -99,9 +139,12 @@ export function PointerReflexGame() {
     }
 
     function startGame(targetMode: GameMode = mode) {
+        syncArenaMetrics();
         scoreRef.current = 0;
         livesRef.current = 3;
         spawnTickRef.current = 0;
+        itemsRef.current = [];
+        paddleXRef.current = 50;
         setScore(0);
         setLives(3);
         setCombo(0);
@@ -111,9 +154,14 @@ export function PointerReflexGame() {
             setTarget(spawnAimTarget());
         }
         setStatus('playing');
+        requestAnimationFrame(() => {
+            syncArenaMetrics();
+            applyPaddleTransform(paddleXRef.current);
+        });
     }
 
     function switchMode(nextMode: GameMode) {
+        itemsRef.current = [];
         setMode(nextMode);
         setStatus('idle');
         setScore(0);
@@ -129,6 +177,9 @@ export function PointerReflexGame() {
             return;
         }
 
+        syncArenaMetrics();
+        applyPaddleTransform(paddleXRef.current);
+
         let frameId = 0;
         let lastTime = performance.now();
 
@@ -137,49 +188,57 @@ export function PointerReflexGame() {
             lastTime = now;
             spawnTickRef.current += dt;
 
-            setItems((prev) => {
-                const next: FallingItem[] = [];
-                const paddleLeft = paddleXRef.current - 11;
-                const paddleRight = paddleXRef.current + 11;
+            const next: FallingItem[] = [];
+            const paddleLeft = paddleXRef.current - 11;
+            const paddleRight = paddleXRef.current + 11;
+            let scoreDelta = 0;
+            let livesDelta = 0;
 
-                for (const item of prev) {
-                    const updatedY = item.y + item.speed * dt;
-                    const hitPaddle = updatedY >= 83 && updatedY <= 93 && item.x >= paddleLeft && item.x <= paddleRight;
+            for (const item of itemsRef.current) {
+                const updatedY = item.y + item.speed * dt;
+                const hitPaddle = updatedY >= 83 && updatedY <= 93 && item.x >= paddleLeft && item.x <= paddleRight;
 
-                    if (hitPaddle) {
-                        if (item.kind === 'bomb') {
-                            livesRef.current -= 1;
-                            setLives(livesRef.current);
-                        } else {
-                            const points = item.kind === 'gem' ? 25 : 10;
-                            scoreRef.current += points;
-                            setScore(scoreRef.current);
-                        }
-                        continue;
+                if (hitPaddle) {
+                    if (item.kind === 'bomb') {
+                        livesDelta += 1;
+                    } else {
+                        scoreDelta += item.kind === 'gem' ? 25 : 10;
                     }
-
-                    if (updatedY < 102) {
-                        next.push({ ...item, y: updatedY });
-                    }
+                    continue;
                 }
 
-                if (spawnTickRef.current >= 0.48) {
-                    spawnTickRef.current = 0;
-                    nextIdRef.current += 1;
-                    const roll = Math.random();
-                    const kind: FallingItem['kind'] = roll < 0.2 ? 'bomb' : roll < 0.38 ? 'gem' : 'star';
-                    const speedBoost = Math.min(scoreRef.current * 0.06, 28);
-                    next.push({
-                        id: nextIdRef.current,
-                        x: 8 + Math.random() * 84,
-                        y: -6,
-                        speed: (kind === 'gem' ? 44 : 34) + Math.random() * 14 + speedBoost,
-                        kind,
-                    });
+                if (updatedY < 102) {
+                    next.push({ ...item, y: updatedY });
                 }
+            }
 
-                return next;
-            });
+            if (spawnTickRef.current >= 0.48) {
+                spawnTickRef.current = 0;
+                nextIdRef.current += 1;
+                const roll = Math.random();
+                const kind: FallingItem['kind'] = roll < 0.2 ? 'bomb' : roll < 0.38 ? 'gem' : 'star';
+                const speedBoost = Math.min(scoreRef.current * 0.06, 28);
+                next.push({
+                    id: nextIdRef.current,
+                    x: 8 + Math.random() * 84,
+                    y: -6,
+                    speed: (kind === 'gem' ? 44 : 34) + Math.random() * 14 + speedBoost,
+                    kind,
+                });
+            }
+
+            itemsRef.current = next;
+            setItems(next);
+
+            if (scoreDelta > 0) {
+                scoreRef.current += scoreDelta;
+                setScore(scoreRef.current);
+            }
+
+            if (livesDelta > 0) {
+                livesRef.current = Math.max(0, livesRef.current - livesDelta);
+                setLives(livesRef.current);
+            }
 
             if (livesRef.current <= 0) {
                 saveBest('catch', scoreRef.current);
@@ -219,15 +278,15 @@ export function PointerReflexGame() {
             return;
         }
 
-        const rect = arenaRef.current?.getBoundingClientRect();
-        if (!rect || rect.width <= 0) {
+        const { left, width } = arenaMetricsRef.current;
+        if (width <= 0) {
             return;
         }
 
-        const percent = ((event.clientX - rect.left) / rect.width) * 100;
+        const percent = ((event.clientX - left) / width) * 100;
         const clamped = Math.max(10, Math.min(90, percent));
         paddleXRef.current = clamped;
-        setPaddleX(clamped);
+        applyPaddleTransform(clamped);
     }
 
     function handleArenaMiss() {
@@ -363,6 +422,7 @@ export function PointerReflexGame() {
 
                 <div
                     ref={arenaRef}
+                    onPointerEnter={syncArenaMetrics}
                     onPointerMove={handleArenaPointerMove}
                     onPointerDown={handleArenaMiss}
                     className="relative h-80 w-full touch-none select-none overflow-hidden rounded-2xl border border-stone-200 bg-gradient-to-b from-stone-50 to-stone-100 dark:border-zinc-800 dark:from-zinc-950 dark:to-zinc-900"
@@ -421,25 +481,35 @@ export function PointerReflexGame() {
 
                     {mode === 'catch' && status === 'playing' && (
                         <>
-                            {items.map((item) => (
-                                <span
-                                    key={item.id}
-                                    style={{ left: `${item.x}%`, top: `${item.y}%` }}
-                                    className={`pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 text-lg leading-none font-bold ${
-                                        item.kind === 'bomb'
-                                            ? 'text-red-600 dark:text-red-400'
-                                            : item.kind === 'gem'
-                                              ? 'text-teal-600 dark:text-teal-300'
-                                              : 'text-amber-500 dark:text-amber-300'
-                                    }`}
-                                >
-                                    {item.kind === 'bomb' ? '●' : item.kind === 'gem' ? '◆' : '★'}
-                                </span>
-                            ))}
+                            {items.map((item) => {
+                                const { width, height } = arenaMetricsRef.current;
+                                const xPx = (item.x / 100) * width;
+                                const yPx = (item.y / 100) * height;
+                                return (
+                                    <span
+                                        key={item.id}
+                                        style={{
+                                            transform: `translate3d(${xPx}px, ${yPx}px, 0) translate(-50%, -50%)`,
+                                        }}
+                                        className={`pointer-events-none absolute top-0 left-0 text-lg leading-none font-bold will-change-transform ${
+                                            item.kind === 'bomb'
+                                                ? 'text-red-600 dark:text-red-400'
+                                                : item.kind === 'gem'
+                                                  ? 'text-teal-600 dark:text-teal-300'
+                                                  : 'text-amber-500 dark:text-amber-300'
+                                        }`}
+                                    >
+                                        {item.kind === 'bomb' ? '●' : item.kind === 'gem' ? '◆' : '★'}
+                                    </span>
+                                );
+                            })}
 
                             <div
-                                style={{ left: `${paddleX}%` }}
-                                className="pointer-events-none absolute bottom-4 h-3.5 w-24 -translate-x-1/2 rounded-full bg-teal-700 shadow-sm dark:bg-teal-400"
+                                ref={paddleRef}
+                                style={{
+                                    transform: `translate3d(${(paddleXRef.current / 100) * arenaMetricsRef.current.width}px, 0, 0) translateX(-50%)`,
+                                }}
+                                className="pointer-events-none absolute bottom-4 left-0 h-3.5 w-24 rounded-full bg-teal-700 shadow-sm will-change-transform dark:bg-teal-400"
                             />
                         </>
                     )}

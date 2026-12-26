@@ -81,7 +81,7 @@ default-features = false
 version = "0.19"
 
 [dependencies.laravel-rust]
-version = "0.4"
+version = "0.6"
 default-features = false
 
 [dependencies.mail-parser]
